@@ -14,22 +14,15 @@ export const metadata: Metadata = {
   title: 'EasyLunch · Tu comida de la semana, resuelta',
   description: 'Comedores certificados cocinan y EasyLunch lleva la comida a tu empresa o a tu casa en Guadalajara.',
   generator: 'v0.app',
+  applicationName: 'EasyLunch',
+  // En iPhone: nombre bajo el ícono y apertura como app al agregarla a la pantalla de inicio.
+  appleWebApp: { capable: true, title: 'EasyLunch', statusBarStyle: 'default' },
   icons: {
     icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
+      { url: '/iconos/favicon-48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/iconos/icono-192.png', sizes: '192x192', type: 'image/png' },
     ],
-    apple: '/apple-icon.png',
+    apple: '/iconos/apple-180.png',
   },
 }
 
