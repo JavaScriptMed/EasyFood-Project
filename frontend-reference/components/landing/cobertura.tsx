@@ -21,7 +21,7 @@ const ROTULOS = [
 /** El mapa de las zonas con servicio: una imagen fija (`public/cobertura/mapa-zonas.webp`) con sus nombres encima. */
 function Mapa() {
   return (
-    <svg viewBox="0 0 524 394" role="img" aria-label={`Mapa de las zonas con servicio: ${ROTULOS.map((r) => r.nombre).join(', ')}`} className="block h-auto w-full">
+    <svg viewBox="0 0 524 394" role="img" aria-label={`Mapa de las zonas con servicio: ${ROTULOS.map((r) => r.nombre).join(', ')}`} className="absolute inset-0 size-full">
       <image href="/cobertura/mapa-zonas.webp" width="524" height="394" />
       {ROTULOS.map((r) => (
         <g key={r.nombre} transform={`translate(${r.x} ${r.y})`}>
@@ -41,8 +41,11 @@ export function Cobertura() {
   const nombres = lista.length ? lista.map((z) => bonito(z.nombre)) : zonas.loading ? [] : RESPALDO
 
   return (
-    <section aria-label="Zonas con servicio" className="landing-brillo mt-10 overflow-hidden rounded-3xl bg-[#111b23]/90 backdrop-blur-sm">
-      <Mapa />
+    <section aria-label="Zonas con servicio" className="landing-brillo flex h-full flex-col overflow-hidden rounded-3xl bg-[#111b23]/90 backdrop-blur-sm">
+      {/* En pantallas anchas el mapa ocupa el alto que deje el formulario; el fondo es el de la propia imagen. */}
+      <div className="relative aspect-[524/394] bg-[#272727] lg:aspect-auto lg:min-h-[15rem] lg:flex-1">
+        <Mapa />
+      </div>
       <div className="flex flex-col gap-3 p-6">
         <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-lgold"><MapPin className="size-4" aria-hidden="true" /> Zonas con servicio</p>
         <h3 className="font-heading text-2xl text-lcream">Guadalajara</h3>

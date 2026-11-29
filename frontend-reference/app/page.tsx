@@ -8,6 +8,7 @@ import { Nav } from '@/components/landing/nav'
 import { ParaQuien } from '@/components/landing/para-quien'
 import { Pie } from '@/components/landing/pie'
 import { Platillos } from '@/components/landing/platillos'
+import { RedesFlotante } from '@/components/landing/redes-flotante'
 import { TenedorCursor } from '@/components/landing/tenedor-cursor'
 
 export default function Inicio() {
@@ -25,6 +26,7 @@ export default function Inicio() {
           <Contacto />
         </main>
         <Pie />
+        <RedesFlotante />
       </div>
     </MotionConfig>
   )
