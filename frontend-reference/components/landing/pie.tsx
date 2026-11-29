@@ -8,6 +8,7 @@ export function Pie() {
         <Logo />
         <nav aria-label="Pie de página"><ul className="flex flex-wrap gap-x-8 gap-y-3 text-sm font-medium text-lcream/80">
           <li><Link href="/empresas/login" className="transition-colors hover:text-lgold">Empresas</Link></li>
+          <li><Link href="/empleados/login" className="transition-colors hover:text-lgold">Empleados</Link></li>
           <li><Link href="/comedores/login" className="transition-colors hover:text-lgold">Comedores</Link></li>
           <li><Link href="/login" className="transition-colors hover:text-lgold">Iniciar sesión</Link></li>
         </ul></nav>
