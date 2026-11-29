@@ -1,9 +1,8 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { Check, CircleAlert, Clock3, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { Check, CircleAlert } from 'lucide-react'
 import { enviarMensajeContacto } from '@/lib/api'
-import { CONTACTO } from '@/lib/contacto'
 import { Cobertura } from './cobertura'
 import { Encabezado, Magnetico, Reveal } from './ui'
 
@@ -91,36 +90,16 @@ function Formulario() {
   )
 }
 
-// Lo que va entre corchetes es un dato provisional por confirmar (los datos reales se escriben en lib/contacto.ts).
-const datos = [
-  { Icono: Mail, etiqueta: 'Correo', valor: CONTACTO.correo || '[correo@easylunch.mx]' },
-  { Icono: Phone, etiqueta: 'Teléfono', valor: CONTACTO.telefono || '[33 0000 0000]' },
-  { Icono: MessageCircle, etiqueta: 'WhatsApp', valor: CONTACTO.whatsapp || '[pon el número real]' },
-  { Icono: MapPin, etiqueta: 'Ubicación', valor: 'Guadalajara, Jalisco' },
-  { Icono: Clock3, etiqueta: 'Horario', valor: 'Lunes a viernes, [9:00 – 18:00]' },
-]
-
 export function Contacto() {
   return (
     <section id="contacto" className="relative mx-auto max-w-7xl px-5 py-24 md:py-32 lg:px-8">
       <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/3 -z-10 size-[40rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(224,168,19,0.10),transparent)]" />
       <Encabezado eyebrow="Contacto" titulo={['Hablemos.']} />
-      {/* El formulario y las zonas van lado a lado, con el mismo alto; los datos de contacto, debajo. */}
+      {/* El formulario y las zonas van lado a lado, con el mismo alto. Los datos de contacto están en el botón flotante. */}
       <div className="mt-12 grid gap-6 lg:grid-cols-2 lg:gap-8">
         <Reveal className="h-full"><Formulario /></Reveal>
         <Reveal delay={0.12} className="h-full"><Cobertura /></Reveal>
       </div>
-      <Reveal className="mt-12">
-        <ul className="grid gap-7 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
-          {datos.map(({ Icono, etiqueta, valor }) => (
-            <li key={etiqueta} className="flex items-start gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-lgold/15 text-lgold"><Icono className="size-5" aria-hidden="true" /></span>
-              <div className="min-w-0"><p className="text-sm font-semibold uppercase tracking-[0.16em] text-lcream/65">{etiqueta}</p><p className="mt-1 break-words text-base text-lcream">{valor}</p></div>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-6 text-sm text-lcream/65">Los datos entre corchetes son provisionales.</p>
-      </Reveal>
     </section>
   )
 }

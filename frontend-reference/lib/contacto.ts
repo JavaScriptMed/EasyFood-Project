@@ -1,6 +1,6 @@
 /**
- * Datos de contacto de EasyLunch: se escriben solo aquí. Los usan la sección «Contacto» y el botón flotante.
- * Lo que quede vacío no aparece en el botón (en la sección se ve el dato provisional entre corchetes).
+ * Datos de contacto de EasyLunch: se escriben solo aquí y se muestran en el botón flotante de la página de inicio.
+ * Lo que quede vacío no aparece.
  */
 export const CONTACTO = {
   /** Solo números, con clave del país: 52 y los 10 dígitos. */
@@ -8,6 +8,9 @@ export const CONTACTO = {
   /** Como se lee, por ejemplo: 33 1234 5678 */
   telefono: '',
   correo: '',
+  ubicacion: 'Guadalajara, Jalisco',
+  /** Por confirmar. */
+  horario: 'Lunes a viernes, 9:00 – 18:00',
   /** Enlaces completos de cada perfil (https://...). */
   instagram: '',
   facebook: '',
