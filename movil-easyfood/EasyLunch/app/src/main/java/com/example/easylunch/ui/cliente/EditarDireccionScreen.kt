@@ -110,7 +110,7 @@ fun EditarDireccionScreen(vm: ClienteViewModel, original: DireccionDto?, onBack:
                     singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)
                 )
                 if (sugerencias.isNotEmpty()) {
-                    Card(Modifier.fillMaxWidth().padding(top = 4.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(4.dp)) {
+                    Card(Modifier.fillMaxWidth().padding(top = 4.dp), colors = CardDefaults.cardColors(containerColor = Superficie), elevation = CardDefaults.cardElevation(4.dp)) {
                         sugerencias.forEach { s ->
                             Row(Modifier.fillMaxWidth().clickable { aplicar(s) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.Place, null, tint = Mostaza)

@@ -46,6 +46,9 @@ object Formato {
 
     fun dinero(v: String?): String = dinero(v?.toDoubleOrNull())
 
+    /** Nombres que vienen de la base tal cual se capturaron ("mega fan", "guadalajara") → "Mega fan", "Guadalajara". */
+    fun nombre(s: String?): String = s?.trim()?.replaceFirstChar { it.titlecase(Locale.forLanguageTag("es-MX")) } ?: "—"
+
     fun tiempoComida(t: String?): String = when (t) {
         "desayuno" -> "Desayuno"
         "comida" -> "Comida"

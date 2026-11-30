@@ -46,7 +46,7 @@ class SesionViewModel : ViewModel() {
         if (token != null) alIniciar()
     }
 
-    fun limpiarError() { error = null }
+    fun limpiarError() { error = null; cuentaInactiva = false }
 
     private fun alIniciar() {
         cargarPerfil()
@@ -69,16 +69,54 @@ class SesionViewModel : ViewModel() {
         if (resp.user == null) cargarPerfil()
     }
 
+    /** `true` cuando el login respondió 403: cuenta inactiva (por lo general, invitación sin aceptar). */
+    var cuentaInactiva by mutableStateOf(false)
+        private set
+
     fun iniciarSesion(email: String, password: String) {
         if (enviando) return
+        val limpio = limpiarCorreo(email)
+        if (!correoValido(limpio)) {
+            error = ApiError(null, "correo_invalido", "Revisa el correo: debe verse como nombre@empresa.com.",
+                campos = mapOf("email" to listOf("Correo no válido.")))
+            return
+        }
         viewModelScope.launch {
-            enviando = true; error = null
-            when (val r = safeCall { api.login(LoginRequest(email.trim(), password)) }) {
+            enviando = true; error = null; cuentaInactiva = false
+            val minusculas = limpio.lowercase()
+            var r = safeCall { api.login(LoginRequest(minusculas, password)) }
+            // Si RR. HH. o el administrador guardaron el correo con mayúsculas, se intenta tal cual.
+            if (r is ApiResult.Err && r.error.http == 422 && limpio != minusculas) {
+                r = safeCall { api.login(LoginRequest(limpio, password)) }
+            }
+            when (r) {
                 is ApiResult.Ok -> entrar(r.datos)
-                is ApiResult.Err -> error = r.error
+                is ApiResult.Err -> error = traducirErrorLogin(r.error)
             }
             enviando = false
         }
+    }
+
+    private fun traducirErrorLogin(e: ApiError): ApiError = when (e.http) {
+        422 -> if (e.campos.containsKey("password") && !e.campos.containsKey("email")) e
+        else e.copy(
+            mensaje = "Correo o contraseña incorrectos.",
+            campos = mapOf("email" to listOf("Revisa el correo"), "password" to listOf("Revisa la contraseña"))
+        )
+        403 -> {
+            cuentaInactiva = true
+            e.copy(mensaje = "Tu cuenta no está activa. Pide a RR. HH. o al administrador que la activen.")
+        }
+        else -> e
+    }
+
+    companion object {
+        private val INVISIBLES = Regex("[\\s\\u00A0\\u200B-\\u200D\\u2060\\uFEFF]")
+        private val FORMATO_CORREO = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+
+        /** Quita espacios (también los invisibles que se cuelan al copiar y pegar) y comillas. */
+        fun limpiarCorreo(c: String): String = c.replace(INVISIBLES, "").trim('"', '\'', '<', '>', ',', ';')
+        fun correoValido(c: String): Boolean = FORMATO_CORREO.matches(c)
     }
 
     fun registrar(nombre: String, apellido: String, email: String, telefono: String, password: String) {
@@ -87,7 +125,7 @@ class SesionViewModel : ViewModel() {
             enviando = true; error = null
             val req = RegisterRequest(
                 name = "${nombre.trim()} ${apellido.trim()}".trim(),
-                email = email.trim(), password = password,
+                email = limpiarCorreo(email).lowercase(), password = password,
                 first_name = nombre.trim(), last_name = apellido.trim(),
                 phone = telefono.trim().ifEmpty { null }
             )
@@ -189,68 +227,5 @@ class SesionViewModel : ViewModel() {
         token = null; rol = null; usuario = null; perfil = Carga.Cargando
         configuracion = null; error = null; mensajePerfil = null
         avisoLogin = aviso
-    }
-
-    // ---------- Olvidé mi contraseña ----------
-    var olvideMensaje by mutableStateOf<String?>(null)
-        private set
-    var olvideCorreoOculto by mutableStateOf<String?>(null)
-        private set
-    var olvideTokenValido by mutableStateOf<String?>(null)
-        private set
-    var olvideListo by mutableStateOf(false)
-        private set
-
-    fun reiniciarOlvide() {
-        olvideMensaje = null; olvideCorreoOculto = null; olvideTokenValido = null; olvideListo = false; error = null
-    }
-
-    fun solicitarRestablecer(correo: String) {
-        if (enviando) return
-        viewModelScope.launch {
-            enviando = true; error = null; olvideMensaje = null
-            when (val r = safeCall { api.solicitarRestablecer(SolicitarRestablecerRequest(correo.trim())) }) {
-                // La respuesta es la misma exista o no el correo: no revelamos nada.
-                is ApiResult.Ok -> olvideMensaje = "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña. El enlace vence en 60 minutos."
-                is ApiResult.Err -> error = r.error
-            }
-            enviando = false
-        }
-    }
-
-    /** Acepta el enlace completo o solo el token. */
-    fun validarEnlace(enlace: String) {
-        val tokenEnlace = enlace.trim().trimEnd('/').substringAfterLast('/').substringBefore('?')
-        if (tokenEnlace.isBlank() || enviando) return
-        viewModelScope.launch {
-            enviando = true; error = null
-            when (val r = safeCall { api.validarRestablecer(tokenEnlace) }) {
-                is ApiResult.Ok -> if (r.datos.valido) {
-                    olvideTokenValido = tokenEnlace
-                    olvideCorreoOculto = r.datos.correo_oculto
-                } else {
-                    error = ApiError(200, "enlace_invalido", when (r.datos.motivo) {
-                        "usado" -> "Ese enlace ya se usó. Pide uno nuevo."
-                        "vencido" -> "Ese enlace venció. Pide uno nuevo."
-                        else -> "Ese enlace no es válido. Revisa que lo copiaste completo."
-                    })
-                }
-                is ApiResult.Err -> error = r.error
-            }
-            enviando = false
-        }
-    }
-
-    fun restablecer(contrasena: String) {
-        val t = olvideTokenValido ?: return
-        if (enviando) return
-        viewModelScope.launch {
-            enviando = true; error = null
-            when (val r = safeCall { api.restablecer(t, RestablecerRequest(contrasena)) }) {
-                is ApiResult.Ok -> { olvideListo = true; olvideMensaje = r.datos.texto ?: "Listo: ya puedes entrar con tu contraseña nueva." }
-                is ApiResult.Err -> error = r.error
-            }
-            enviando = false
-        }
     }
 }

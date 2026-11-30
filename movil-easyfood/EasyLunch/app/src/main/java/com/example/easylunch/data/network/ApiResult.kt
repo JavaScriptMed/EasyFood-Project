@@ -53,6 +53,7 @@ object ApiErrors {
         "sin_entrega_que_calificar" to "Todavía no hay una entrega recibida que calificar.",
         "sin_platillo_que_calificar" to "Ese platillo no se puede calificar.",
         "ya_calificada" to "Ya lo calificaste.",
+        "sin_entrega_que_confirmar" to "Todavía no hay una entrega que confirmar: espera a que el repartidor la marque como entregada.",
         // Repartidor
         "ruta_en_curso" to "Tienes una ruta en curso: termínala antes de ponerte fuera de línea.",
         "fuera_de_linea" to "Ponte en línea para iniciar paradas.",

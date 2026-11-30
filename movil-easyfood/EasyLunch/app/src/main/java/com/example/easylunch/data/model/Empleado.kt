@@ -82,7 +82,9 @@ data class PendientePlatilloDto(
 data class PendienteCalificacionDto(
     val fecha: String,
     val entrega_calificada: Boolean?,
-    val platillos: List<PendientePlatilloDto>?
+    val platillos: List<PendientePlatilloDto>?,
+    /** Cuándo el empleado confirmó que recibió; null = aún no. */
+    val recibido_en: String? = null
 )
 
 data class CalificarPlatilloEmpleadoRequest(
