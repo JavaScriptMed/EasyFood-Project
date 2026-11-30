@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react'
 import { ArrowRight, Mail } from 'lucide-react'
 import { AuthShell, AvisoAuth, BotonAuth, CampoAuth, CampoContrasena, enlaceSecundario } from '@/components/cuenta/auth-shell'
 import { iniciarSesionEnPortal } from '@/lib/auth'
+import { VolverAlInicio } from '@/components/volver-al-inicio'
 
 export default function EmpleadoLogin() {
   const [correo, setCorreo] = useState('')
@@ -23,7 +24,7 @@ export default function EmpleadoLogin() {
   }
 
   return (
-    <AuthShell portal="empleados" eyebrow="Acceso para empleados" titulo="Bienvenido a tu comida" descripcion="Ingresa con tu correo para elegir tu platillo de mañana.">
+    <AuthShell volverAlInicio portal="empleados" eyebrow="Acceso para empleados" titulo="Bienvenido a tu comida" descripcion="Ingresa con tu correo para elegir tu platillo de mañana.">
       <form className="flex flex-col gap-5" onSubmit={entrar}>
         <CampoAuth id="correo" label="Correo electrónico" icono={Mail} type="email" required autoComplete="email" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="nombre@tuempresa.mx" />
         <CampoContrasena id="clave" label="Contraseña" required minLength={6} autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} placeholder="Tu contraseña" />

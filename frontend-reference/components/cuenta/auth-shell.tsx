@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Building2, Check, CircleAlert, Eye, EyeOff, Info, LockKeyhole, ShieldCheck, Truck, Utensils, UtensilsCrossed } from 'lucide-react'
 import { evaluarContrasena } from '@/lib/contrasena'
 import type { Portal } from '@/lib/types'
+import { VolverAlInicio } from '@/components/volver-al-inicio'
 
 const marca = {
   admin: { Icono: Truck, eyebrow: 'Operación inteligente', titulo: 'La comida de tu equipo, siempre en movimiento.', texto: 'Administra pedidos, rutas y entregas desde un solo lugar. Más control para tu operación y una mejor experiencia para cada persona.', pie: '© 2026 EasyLunch · Hecho para operar mejor' },
@@ -14,7 +15,7 @@ const marca = {
 } satisfies Record<Portal, { Icono: typeof Truck; eyebrow: string; titulo: string; texto: string; pie: string }>
 
 /** Pantalla dividida de las cuentas: marca a la izquierda y el formulario a la derecha, igual que el login. */
-export function AuthShell({ portal, eyebrow, titulo, descripcion, children }: { portal: Portal; eyebrow: string; titulo: string; descripcion?: string; children: ReactNode }) {
+export function AuthShell({ portal, eyebrow, titulo, descripcion, volverAlInicio, children }: { portal: Portal; eyebrow: string; titulo: string; descripcion?: string; volverAlInicio?: boolean; children: ReactNode }) {
   const { Icono, ...texto } = marca[portal]
   return (
     <main className="min-h-screen bg-[#111c25] text-white lg:grid lg:grid-cols-[1.05fr_.95fr]">
@@ -35,6 +36,7 @@ export function AuthShell({ portal, eyebrow, titulo, descripcion, children }: { 
 
       <section className="flex min-h-screen items-center justify-center px-6 py-12 sm:px-10">
         <div className="w-full max-w-md">
+          {volverAlInicio && <VolverAlInicio />}
           <div className="mb-10 flex items-center gap-3 lg:hidden">
             <div className="grid size-10 place-items-center rounded-xl bg-[#e7b31c] text-[#111c25]"><Icono /></div>
             <span className="font-display text-2xl font-extrabold">EasyLunch</span>

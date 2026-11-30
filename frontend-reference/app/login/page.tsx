@@ -3,6 +3,7 @@
 import { FormEvent, useState } from 'react'
 import Link from 'next/link'
 import { iniciarSesionEnPortal } from '@/lib/auth'
+import { VolverAlInicio } from '@/components/volver-al-inicio'
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, Truck } from 'lucide-react'
 
 export default function LoginPage() {
@@ -49,6 +50,7 @@ export default function LoginPage() {
 
       <section className="flex min-h-screen items-center justify-center px-6 py-12 sm:px-10">
         <div className="w-full max-w-md">
+          <VolverAlInicio />
           <div className="mb-10 flex items-center gap-3 lg:hidden">
             <div className="grid size-10 place-items-center rounded-xl bg-[#e7b31c] text-[#111c25]"><Truck /></div>
             <span className="font-display text-2xl font-extrabold">EasyLunch</span>
