@@ -2,13 +2,12 @@
 
 import { Menu } from '@base-ui/react/menu'
 import Link from 'next/link'
-import { Building2, ChefHat, ChevronDown, ShieldCheck, UserRound } from 'lucide-react'
+import { Building2, ChefHat, ChevronDown, ShieldCheck } from 'lucide-react'
 
-/** Cada quien entra por su portal: aquí están los cuatro, a un clic desde la barra. */
+/** Cada quien entra por su portal: aquí están los de la web, a un clic desde la barra. */
 const portales = [
   { nombre: 'Empresas', detalle: 'Recursos humanos: tu equipo y tu consumo', href: '/empresas/login', Icono: Building2 },
   { nombre: 'Comedores', detalle: 'Tus platillos, producción y pagos', href: '/comedores/login', Icono: ChefHat },
-  { nombre: 'Empleados', detalle: 'Elige tu comida', href: '/empleados/login', Icono: UserRound },
   { nombre: 'Administración', detalle: 'Equipo de EasyLunch', href: '/login', Icono: ShieldCheck },
 ]
 

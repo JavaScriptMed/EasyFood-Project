@@ -21,7 +21,6 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     // Accesos que aparecen al dejar presionado el ícono (Android).
     shortcuts: [
-      { name: 'Empleados', url: '/empleados/login' },
       { name: 'Empresas', url: '/empresas/login' },
       { name: 'Comedores', url: '/comedores/login' },
       { name: 'Administración', url: '/login' },

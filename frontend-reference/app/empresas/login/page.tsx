@@ -4,6 +4,7 @@ import { FormEvent, useState } from 'react'
 import { ArrowRight, Building2, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { iniciarSesionEnPortal } from '@/lib/auth'
+import { VolverAlInicio } from '@/components/volver-al-inicio'
 
 export default function EmpresaLogin() {
   const [showPassword, setShowPassword] = useState(false)
@@ -24,7 +25,7 @@ export default function EmpresaLogin() {
 
   return (
     <main className="min-h-screen bg-[#111c25] text-white lg:grid lg:grid-cols-[1.05fr_.95fr]">
-      <section className="relative hidden min-h-screen overflow-hidden bg-[#e7b31c] p-10 lg:flex lg:flex-col lg:justify-between">
+      <section className="relative hidden overflow-hidden bg-[#e7b31c] lg:min-h-screen p-10 lg:flex lg:flex-col lg:justify-between">
         <div className="relative z-10 flex items-center gap-3 text-[#101b24]">
           <div className="grid size-11 place-items-center rounded-2xl bg-[#101b24] text-[#e7b31c]"><Building2 /></div>
           <span className="font-display text-2xl font-extrabold">EasyLunch</span>
@@ -39,6 +40,7 @@ export default function EmpresaLogin() {
 
       <section className="flex min-h-screen items-center justify-center px-6 py-12 sm:px-10">
         <div className="w-full max-w-md">
+          <VolverAlInicio />
           <div className="mb-10 flex items-center gap-3 lg:hidden">
             <div className="grid size-10 place-items-center rounded-xl bg-[#e7b31c] text-[#111c25]"><Building2 /></div>
             <span className="font-display text-2xl font-extrabold">EasyLunch</span>

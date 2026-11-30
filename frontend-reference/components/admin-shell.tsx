@@ -30,7 +30,7 @@ export function AdminShell({ children }: { children: React.ReactNode; active?: s
     <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r bg-card transition-transform md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
       <div className="flex items-center justify-between px-5 pb-5 pt-6">
         <Link href="/admin" className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-foreground text-primary shadow-sm"><UtensilsCrossed className="size-5" /></span>
+          <span className="grid h-11 w-16 shrink-0 place-items-center rounded-xl bg-white p-1 shadow-sm"><img src="/logo-easylunch.png" alt="" width={365} height={195} className="h-auto w-full" /></span>
           <span><span className="block font-display text-lg font-extrabold leading-none">Easy<span className="text-primary">Lunch</span></span><span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Administración</span></span>
         </Link>
         <button className="md:hidden" onClick={() => setOpen(false)} aria-label="Cerrar menú"><X /></button>
