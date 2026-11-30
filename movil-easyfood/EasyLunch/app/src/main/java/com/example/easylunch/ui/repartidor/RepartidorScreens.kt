@@ -101,7 +101,7 @@ private fun InterruptorLinea(vm: RepartidorViewModel) {
         is Carga.Listo -> {
             val bloqueado = d.datos.en_linea && d.datos.ruta_en_curso_id != null
             Row(
-                Modifier.fillMaxWidth().background(if (d.datos.en_linea) Color(0xFFE8F5E9) else Color(0xFFF1F1F1), RoundedCornerShape(14.dp))
+                Modifier.fillMaxWidth().background(if (d.datos.en_linea) FondoOk else Color(0xFFF1F1F1), RoundedCornerShape(14.dp))
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -153,7 +153,7 @@ private fun TarjetaRuta(r: RutaDto, onClick: () -> Unit) {
             Icon(Icons.Default.Route, null, tint = AzulRuta)
             Spacer(Modifier.width(8.dp))
             Text("Ruta ${r.zona ?: ""}".trim(), fontWeight = FontWeight.Bold, color = TextoTitulo, modifier = Modifier.weight(1f))
-            Etiqueta(Formato.estadoRuta(r.estado), Color(0xFFE3F2FD), AzulRuta)
+            Etiqueta(Formato.estadoRuta(r.estado), FondoInfo, AzulRuta)
         }
         Text(listOfNotNull(
             when (r.tipo) { "empresas" -> "Empresas"; "clientes" -> "Clientes"; "mixta" -> "Mixta"; else -> r.tipo },
@@ -184,6 +184,7 @@ fun DetalleRutaScreen(vm: RepartidorViewModel, ruta: RutaDto, usuario: UserDto?,
     var abierta by remember { mutableStateOf<Int?>(null) }
     var cambiarLinea by remember { mutableStateOf(false) }
     var resumen by remember { mutableStateOf<MapboxGeocoder.TrazoRuta?>(null) }
+    var kmLejos by remember { mutableStateOf<Double?>(null) }
     val control = remember { ControlMapa() }
 
     // Ubicación solo para dibujar en el mapa (no se manda al servidor).
@@ -200,16 +201,40 @@ fun DetalleRutaScreen(vm: RepartidorViewModel, ruta: RutaDto, usuario: UserDto?,
     val fotos = remember { mutableStateMapOf<Int, Uri>() }
     var fotoPara by remember { mutableStateOf<Int?>(null) }
     var uriPendiente by remember { mutableStateOf<Uri?>(null) }
+    // Parada a confirmar desde la lista (botón "Entregado" sin haber iniciado antes).
+    var confirmarDesdeLista by remember { mutableStateOf<Int?>(null) }
+    var fotoDesdeLista by remember { mutableStateOf(false) }
     val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val id = fotoPara; val uri = uriPendiente
-        if (ok && id != null && uri != null) fotos[id] = uri
-        fotoPara = null
+        if (ok && id != null && uri != null) {
+            fotos[id] = uri
+            if (fotoDesdeLista) confirmarDesdeLista = id
+        }
+        fotoPara = null; fotoDesdeLista = false
     }
-    fun tomarFoto(paradaId: Int) {
+    fun abrirCamara(paradaId: Int, desdeLista: Boolean) {
+        fotoDesdeLista = desdeLista
         val archivo = File(File(context.cacheDir, "evidencias").apply { mkdirs() }, "parada_${paradaId}_${System.currentTimeMillis()}.jpg")
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", archivo)
         uriPendiente = uri; fotoPara = paradaId
-        camara.launch(uri)
+        try {
+            camara.launch(uri)
+        } catch (e: Exception) {
+            // Sin app de cámara o permiso revocado: avisar en vez de cerrar la app.
+            fotoPara = null; fotoDesdeLista = false
+            android.widget.Toast.makeText(context, if (e is SecurityException) "Activa el permiso de cámara para tomar la foto." else "No se pudo abrir la cámara.", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+    // Android exige el permiso CAMERA antes de abrir la cámara porque la app lo declara en el manifiesto.
+    var camaraPendiente by remember { mutableStateOf<Pair<Int, Boolean>?>(null) }
+    val pedirCamara = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+        val pendiente = camaraPendiente; camaraPendiente = null
+        if (concedido && pendiente != null) abrirCamara(pendiente.first, pendiente.second)
+        else if (!concedido) android.widget.Toast.makeText(context, "Sin permiso de cámara no se puede tomar la foto de entrega.", android.widget.Toast.LENGTH_LONG).show()
+    }
+    fun tomarFoto(paradaId: Int, desdeLista: Boolean = false) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) abrirCamara(paradaId, desdeLista)
+        else { camaraPendiente = paradaId to desdeLista; pedirCamara.launch(Manifest.permission.CAMERA) }
     }
 
     val disp = (vm.disponibilidad as? Carga.Listo<DisponibilidadDto>)?.datos
@@ -255,7 +280,8 @@ fun DetalleRutaScreen(vm: RepartidorViewModel, ruta: RutaDto, usuario: UserDto?,
             val altoHoja = if (enCamino != null) maxHeight * 0.50f else maxHeight * 0.48f
             if (MapboxGeocoder.disponible) {
                 MapaRuta(paradas, ruta.siguiente_parada_id, enCamino, control, ubicacionPermitida,
-                    onResumen = { resumen = it }, onError = { errorMapa = it }, modifier = Modifier.fillMaxSize())
+                    onResumen = { resumen = it }, onError = { errorMapa = it }, modifier = Modifier.fillMaxSize(),
+                    onLejos = { kmLejos = it })
             } else {
                 Column(Modifier.fillMaxWidth().height(maxHeight - altoHoja).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Icon(Icons.Default.Map, null, tint = TextoSuave, modifier = Modifier.size(40.dp))
@@ -275,7 +301,7 @@ fun DetalleRutaScreen(vm: RepartidorViewModel, ruta: RutaDto, usuario: UserDto?,
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(enCamino.direccion ?: "—", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(textoTiempo(resumen) ?: enCamino.hora_estimada?.let { "Hora estimada $it" } ?: "Parada ${enCamino.orden}",
+                        Text((if (kmLejos != null) null else textoTiempo(resumen)) ?: enCamino.hora_estimada?.let { "Hora estimada $it" } ?: "Parada ${enCamino.orden}",
                             color = Color(0xFFB8BCCB), fontSize = 14.sp)
                     }
                 }
@@ -290,22 +316,36 @@ fun DetalleRutaScreen(vm: RepartidorViewModel, ruta: RutaDto, usuario: UserDto?,
                         if (!ubicacionPermitida) pedirUbicacion.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                         else if (!control.centrarEnMi()) errorMapa = "Aún no se obtiene tu ubicación."
                     }
-                    Column(Modifier.shadow(4.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(Color.White)) {
+                    Column(Modifier.shadow(4.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(Superficie)) {
                         IconButton(onClick = { control.acercar(1.0) }) { Icon(Icons.Default.Add, "Acercar", tint = TextoSuave) }
-                        HorizontalDivider(Modifier.width(48.dp), color = Color(0xFFEEEEEE))
+                        HorizontalDivider(Modifier.width(48.dp), color = SuperficieVariante)
                         IconButton(onClick = { control.acercar(-1.0) }) { Icon(Icons.Default.Remove, "Alejar", tint = TextoSuave) }
                     }
                 }
             }
-            errorMapa?.let { Text(it, color = RojoError, fontSize = 12.sp, modifier = Modifier.align(Alignment.TopStart).padding(top = 70.dp, start = 12.dp).background(Color.White, RoundedCornerShape(8.dp)).padding(6.dp)) }
+            errorMapa?.let { Text(it, color = RojoError, style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(Alignment.TopStart).padding(top = 70.dp, start = 12.dp).background(Superficie, RoundedCornerShape(8.dp)).padding(6.dp)) }
+            // Ubicación lejísimos de la parada: se avisa en vez de dibujar una ruta de miles de km.
+            androidx.compose.animation.AnimatedVisibility(
+                kmLejos != null && enCamino != null,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 96.dp, start = 12.dp, end = 72.dp),
+                enter = androidx.compose.animation.fadeIn(Movimiento.efecto()) + androidx.compose.animation.slideInVertically(Movimiento.espacial()) { -it / 2 },
+                exit = androidx.compose.animation.fadeOut(Movimiento.efectoRapido())
+            ) {
+                val km = kmLejos ?: 0.0
+                AvisoInfo(
+                    "Tu ubicación está a ${"%,.0f".format(java.util.Locale.US, km)} km de esta parada, así que no se traza la ruta. " +
+                        "Revisa que el GPS esté activo; en el emulador cambia la ubicación en ⋮ › Location.",
+                    Modifier.shadow(4.dp, RoundedCornerShape(12.dp))
+                )
+            }
 
             // ---------- Hoja inferior ----------
             Surface(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(altoHoja),
-                shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = Color.White, shadowElevation = 16.dp
+                shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = Superficie, shadowElevation = 16.dp
             ) {
                 Column(Modifier.navigationBarsPadding()) {
-                    Box(Modifier.padding(top = 10.dp, bottom = 4.dp).align(Alignment.CenterHorizontally).size(44.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFFD9D9D9)))
+                    Box(Modifier.padding(top = 10.dp, bottom = 4.dp).align(Alignment.CenterHorizontally).size(44.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(Borde))
                     if (enCamino != null) {
                         EntregaActiva(
                             enCamino, fotos[enCamino.id], procesando = vm.procesando == enCamino.id,
@@ -329,14 +369,27 @@ fun DetalleRutaScreen(vm: RepartidorViewModel, ruta: RutaDto, usuario: UserDto?,
                         }
                         when {
                             siguiente != null && siguiente.estado == "pendiente" -> Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 14.dp)) {
-                                Button(
-                                    onClick = { vm.iniciar(siguiente.id) },
-                                    enabled = bloqueoInicio == null && vm.procesando == null,
-                                    modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(50),
-                                    colors = ButtonDefaults.buttonColors(containerColor = AzulRuta, contentColor = Color.White)
-                                ) {
-                                    if (vm.procesando == siguiente.id) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp)
-                                    else Text("Iniciar siguiente parada", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Button(
+                                        onClick = { vm.iniciar(siguiente.id) },
+                                        enabled = bloqueoInicio == null && vm.procesando == null,
+                                        modifier = Modifier.weight(1f).height(56.dp), shape = RoundedCornerShape(50),
+                                        colors = ButtonDefaults.buttonColors(containerColor = AzulRuta, contentColor = Color.White)
+                                    ) {
+                                        if (vm.procesando == siguiente.id) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp)
+                                        else Text("Iniciar parada", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    }
+                                    // Entregado directo: toma la foto, inicia la parada y la confirma.
+                                    Button(
+                                        onClick = { tomarFoto(siguiente.id, desdeLista = true) },
+                                        enabled = bloqueoInicio == null && vm.procesando == null,
+                                        modifier = Modifier.weight(1f).height(56.dp), shape = RoundedCornerShape(50),
+                                        colors = ButtonDefaults.buttonColors(containerColor = VerdeEntrega, contentColor = Color.White)
+                                    ) {
+                                        Icon(Icons.Default.PhotoCamera, null, modifier = Modifier.size(20.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("Entregado", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    }
                                 }
                                 bloqueoInicio?.let { Text(it, color = TextoSuave, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
                             }
@@ -346,6 +399,36 @@ fun DetalleRutaScreen(vm: RepartidorViewModel, ruta: RutaDto, usuario: UserDto?,
                 }
             }
         }
+    }
+
+    confirmarDesdeLista?.let { id ->
+        val p = paradas.firstOrNull { it.id == id }
+        val foto = fotos[id]
+        if (p != null && foto != null) AlertDialog(
+            onDismissRequest = { confirmarDesdeLista = null },
+            title = { Text("¿Marcar como entregado?") },
+            text = {
+                Column {
+                    Text("${p.orden}. ${p.destinatario ?: "—"}", fontWeight = FontWeight.Bold, color = TextoTitulo)
+                    Text(p.direccion ?: "—", color = TextoSuave, fontSize = 14.sp)
+                    Spacer(Modifier.height(10.dp))
+                    AsyncImage(foto, "Foto de evidencia", contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(12.dp)))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.entregar(context, id, foto, iniciarAntes = p.estado == "pendiente") { fotos.remove(id) }
+                    confirmarDesdeLista = null
+                }) { Text("Entregado", color = VerdeEntrega, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { confirmarDesdeLista = null; tomarFoto(id, desdeLista = true) }) { Text("Otra foto") }
+                    TextButton(onClick = { confirmarDesdeLista = null; fotos.remove(id) }) { Text("Cancelar") }
+                }
+            }
+        ) else LaunchedEffect(id) { confirmarDesdeLista = null }
     }
 
     if (cambiarLinea && disp != null) {
@@ -382,7 +465,7 @@ fun DetalleRutaScreen(vm: RepartidorViewModel, ruta: RutaDto, usuario: UserDto?,
 
 @Composable
 private fun BotonMapa(icono: androidx.compose.ui.graphics.vector.ImageVector, descripcion: String, onClick: () -> Unit) {
-    Box(Modifier.size(48.dp).shadow(4.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(Color.White).clickable(onClick = onClick),
+    Box(Modifier.size(48.dp).shadow(4.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(Superficie).clickable(onClick = onClick),
         contentAlignment = Alignment.Center) { Icon(icono, descripcion, tint = TextoSuave) }
 }
 
@@ -464,7 +547,7 @@ private fun EntregaActiva(
     Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(58.dp).clip(CircleShape).background(MostazaClaro), contentAlignment = Alignment.Center) {
-                Text((p.destinatario ?: "?").take(1).uppercase(), fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Color(0xFF8A6100))
+                Text((p.destinatario ?: "?").take(1).uppercase(), fontWeight = FontWeight.Bold, fontSize = 24.sp, color = AcentoTexto)
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
@@ -505,15 +588,21 @@ private fun EntregaActiva(
         }
         Spacer(Modifier.height(14.dp))
         Button(
-            onClick = onConfirmar, enabled = foto != null && !procesando,
+            onClick = { if (foto == null) onFoto() else onConfirmar() }, enabled = !procesando,
             modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(50),
             colors = ButtonDefaults.buttonColors(containerColor = VerdeEntrega, contentColor = Color.White, disabledContainerColor = VerdeEntrega.copy(alpha = 0.4f), disabledContentColor = Color.White)
         ) {
             if (procesando) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp)
-            else Text("Confirmar entrega", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            else {
+                Icon(if (foto == null) Icons.Default.PhotoCamera else Icons.Default.Check, null, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(if (foto == null) "Entregado (tomar foto)" else "Entregado", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            }
         }
-        if (foto == null) Text("Toma la foto para poder confirmar.", color = TextoSuave, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-        TextButton(onClick = onNoEntregada, enabled = !procesando, modifier = Modifier.fillMaxWidth()) { Text("No se pudo entregar", color = RojoError) }
+        Text(if (foto == null) "Se abrirá la cámara para la foto de evidencia." else "Revisa la foto y toca \"Entregado\" para confirmar.",
+            color = TextoSuave, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        TextButton(onClick = onNoEntregada, enabled = !procesando, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("No se pudo entregar", color = RojoError) }
+        Spacer(Modifier.height(16.dp))
     }
 }
 

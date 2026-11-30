@@ -1,5 +1,6 @@
 package com.example.easylunch.ui.cliente
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,6 +18,10 @@ import com.example.easylunch.ui.common.Formato
 import com.example.easylunch.ui.common.ZONA_GDL
 import com.example.easylunch.ui.common.aCarga
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -27,6 +32,14 @@ data class SemanaCliente(
     val entrega: ProximaEntregaResponse,
     val menu: Map<String, MenuSemanalDiaDto>
 )
+
+/** Selección hecha desde el menú: tiempos de comida (iguales todos los días) y extra por fecha (id del platillo). */
+data class BorradorPedido(val tiempos: Set<String> = emptySet(), val extras: Map<String, Int> = emptyMap()) {
+    /** Cuántas veces está ese platillo en el pedido de ese día (tiempo + extra: 0, 1 o 2). */
+    fun cantidad(fecha: String, tiempo: String, platilloId: Int): Int =
+        (if (tiempo in tiempos) 1 else 0) + (if (extras[fecha] == platilloId) 1 else 0)
+    val vacio: Boolean get() = tiempos.isEmpty() && extras.isEmpty()
+}
 
 class ClienteViewModel : ViewModel() {
     private val api get() = RetrofitClient.apiService
@@ -54,6 +67,29 @@ class ClienteViewModel : ViewModel() {
             (safeCall { api.getCalificacionesMenuSemanal() } as? ApiResult.Ok)?.let { promedioMenu = it.datos }
         }
     }
+
+    // ---------- Pedido en borrador (botón "+" del menú ↔ pantalla Nuevo pedido) ----------
+    private val _borrador = MutableStateFlow(BorradorPedido())
+    /** Lo que la persona va agregando desde el menú; la pantalla de pedido parte de aquí. */
+    val borrador: StateFlow<BorradorPedido> = _borrador.asStateFlow()
+
+    /** "+" en un platillo: 1.º activa su tiempo de comida (todos los días); 2.º lo agrega como extra de ese día. */
+    fun agregarPlatillo(fecha: String, tiempo: String, platilloId: Int) = _borrador.update { b ->
+        when {
+            tiempo !in b.tiempos -> b.copy(tiempos = b.tiempos + tiempo)
+            b.extras[fecha] != platilloId -> b.copy(extras = b.extras + (fecha to platilloId))
+            else -> b
+        }
+    }
+
+    /** "−" en un platillo: primero quita el extra de ese día; luego el tiempo de comida. */
+    fun quitarPlatillo(fecha: String, tiempo: String, platilloId: Int) = _borrador.update { b ->
+        if (b.extras[fecha] == platilloId) b.copy(extras = b.extras - fecha) else b.copy(tiempos = b.tiempos - tiempo)
+    }
+
+    fun ponerBorrador(tiempos: Set<String>, extras: Map<String, Int>) { _borrador.value = BorradorPedido(tiempos, extras) }
+
+    fun limpiarBorrador() { _borrador.value = BorradorPedido() }
 
     // ---------- Paquetes ----------
     var paquetes by mutableStateOf<Carga<List<PaqueteDto>>>(Carga.Cargando)
@@ -171,7 +207,7 @@ class ClienteViewModel : ViewModel() {
         viewModelScope.launch {
             creandoPedido = true; errorPedido = null
             when (val r = safeCall { api.crearPedido(req) }) {
-                is ApiResult.Ok -> { cargarPedidos(); alCrear(r.datos) }
+                is ApiResult.Ok -> { limpiarBorrador(); cargarPedidos(); alCrear(r.datos) }
                 is ApiResult.Err -> {
                     errorPedido = r.error
                     // El mensaje de sin_porciones / platillo_no_disponible dice qué platillo y qué fecha.
@@ -253,27 +289,94 @@ class ClienteViewModel : ViewModel() {
 
     fun limpiarCalificacion() { resultadoCalificacion = null }
 
-    fun calificarEntrega(pedidoId: Int, req: CalificarEntregaRequest) = calificar {
+    /** Lo que ya se calificó (en esta sesión o el servidor respondió "ya_calificada"); la API no manda la marca. */
+    var calificados by mutableStateOf<Set<String>>(emptySet())
+        private set
+
+    fun calificarEntrega(pedidoId: Int, req: CalificarEntregaRequest) = calificar(claveEntrega(pedidoId)) {
         safeCall { api.calificarEntregaCliente(pedidoId, req) }
     }
 
-    fun calificarPlatillo(pedidoId: Int, req: CalificarPlatilloClienteRequest) = calificar {
-        safeCall { api.calificarPlatilloCliente(pedidoId, req) }
-    }
+    fun calificarPlatillo(pedidoId: Int, req: CalificarPlatilloClienteRequest) =
+        calificar(clavePlatillo(pedidoId, req.fecha, req.platillo_id)) {
+            safeCall { api.calificarPlatilloCliente(pedidoId, req) }
+        }
 
-    private fun calificar(llamada: suspend () -> ApiResult<CalificacionResponse>) {
+    private fun calificar(clave: String, llamada: suspend () -> ApiResult<CalificacionResponse>) {
         if (calificando) return
         viewModelScope.launch {
             calificando = true
             resultadoCalificacion = when (val r = llamada()) {
-                is ApiResult.Ok -> true to (r.datos.mensaje ?: "Gracias por calificar.")
-                is ApiResult.Err -> false to r.error.mensaje
+                is ApiResult.Ok -> { calificados = calificados + clave; true to (r.datos.mensaje ?: "Gracias por calificar.") }
+                is ApiResult.Err -> {
+                    if (r.error.codigo == "ya_calificada") calificados = calificados + clave
+                    false to r.error.mensaje
+                }
             }
             calificando = false
         }
     }
 
+    // ---------- "Recibido": el cliente confirma que le llegó y califica comida y repartidor ----------
+    var enviandoRecibido by mutableStateOf(false)
+        private set
+    /** null = sin enviar; Listo con la lista de avisos (errores) o vacía si todo salió bien. */
+    var resultadoRecibido by mutableStateOf<List<String>?>(null)
+        private set
+
+    fun limpiarRecibido() { resultadoRecibido = null }
+
+    /** El servidor manda `recibido_en`; la marca local solo cubre servidores sin el endpoint (respondía 404). */
+    fun estaRecibido(context: Context, p: PedidoDto): Boolean =
+        p.recibido_en != null || prefs(context).getStringSet(CLAVE_RECIBIDOS, emptySet())?.contains(p.id.toString()) == true
+
+    private fun marcarRecibido(context: Context, pedidoId: Int) {
+        val p = prefs(context)
+        val actual = p.getStringSet(CLAVE_RECIBIDOS, emptySet()).orEmpty().toMutableSet()
+        actual += pedidoId.toString()
+        p.edit().putStringSet(CLAVE_RECIBIDOS, actual).apply()
+    }
+
+    fun confirmarRecibido(
+        context: Context, pedidoId: Int,
+        entrega: CalificarEntregaRequest,
+        platillos: List<Pair<String, CalificarPlatilloClienteRequest>>
+    ) {
+        if (enviandoRecibido) return
+        val ctx = context.applicationContext
+        viewModelScope.launch {
+            enviandoRecibido = true
+            val avisos = mutableListOf<String>()
+            // 1. Confirmar "recibido" en el servidor. 404 = servidor aún sin el endpoint: se guarda en el teléfono.
+            var marcarLocal = false
+            when (val r = safeCall { api.recibidoCliente(pedidoId) }) {
+                is ApiResult.Ok -> {}
+                is ApiResult.Err -> if (r.error.http == 404) marcarLocal = true else {
+                    resultadoRecibido = listOf(r.error.mensaje); enviandoRecibido = false; return@launch
+                }
+            }
+            // 2. Calificaciones.
+            fun revisar(r: ApiResult<CalificacionResponse>, que: String, clave: String) {
+                if (r is ApiResult.Err && r.error.codigo != "ya_calificada") avisos += "$que: ${r.error.mensaje}"
+                else calificados = calificados + clave
+            }
+            revisar(safeCall { api.calificarEntregaCliente(pedidoId, entrega) }, "Repartidor", claveEntrega(pedidoId))
+            platillos.forEach { (nombre, req) ->
+                revisar(safeCall { api.calificarPlatilloCliente(pedidoId, req) }, nombre, clavePlatillo(pedidoId, req.fecha, req.platillo_id))
+            }
+            if (marcarLocal) marcarRecibido(ctx, pedidoId)
+            resultadoRecibido = avisos
+            enviandoRecibido = false
+            cargarDetalle(pedidoId, silencioso = true)
+        }
+    }
+
     companion object {
+        private const val CLAVE_RECIBIDOS = "pedidos_recibidos"
+        fun claveEntrega(pedidoId: Int) = "e:$pedidoId"
+        fun clavePlatillo(pedidoId: Int, fecha: String, platilloId: Int) = "p:$pedidoId:$fecha:$platilloId"
+        private fun prefs(context: Context) = context.getSharedPreferences("easylunch_cliente", Context.MODE_PRIVATE)
+
         /** Solo si la entrega ya está "entregada" y fue hace 14 días o menos (el servidor decide al final). */
         fun sePuedeCalificar(p: PedidoDto): Boolean {
             val entregado = p.dias?.any { it.estado == "entregada" } == true

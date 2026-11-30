@@ -109,14 +109,35 @@ class RepartidorViewModel : ViewModel() {
     fun noEntregada(paradaId: Int, motivo: String, alTerminar: () -> Unit) =
         accion(paradaId, "Parada marcada como no entregada.", { safeCall { api.noEntregada(paradaId, NoEntregadaRequest(motivo.trim())) } }, alTerminar)
 
-    fun entregar(context: Context, paradaId: Int, foto: Uri, alTerminar: () -> Unit) {
+    /**
+     * Marca la parada como entregada con su foto de evidencia.
+     * Si la parada sigue `pendiente` (botón "Entregado" desde la lista), primero la inicia y luego la entrega.
+     */
+    fun entregar(context: Context, paradaId: Int, foto: Uri, iniciarAntes: Boolean = false, alTerminar: () -> Unit) {
         if (procesando != null) return
         viewModelScope.launch {
-            val bytes = withContext(Dispatchers.IO) { comprimir(context, foto) }
-            if (bytes == null) { errorParada = "No se pudo leer la foto. Toma otra."; return@launch }
-            if (bytes.size > 5 * 1024 * 1024) { errorParada = "La foto pesa más de 5 MB. Toma otra."; return@launch }
-            val parte = MultipartBody.Part.createFormData("foto", "evidencia.jpg", bytes.toRequestBody("image/jpeg".toMediaType()))
-            accion(paradaId, "¡Entrega confirmada con foto!", { safeCall { api.entregarParada(paradaId, parte) } }, alTerminar)
+            procesando = paradaId; errorParada = null; okParada = null
+            try {
+                val bytes = withContext(Dispatchers.IO) { comprimir(context, foto) }
+                if (bytes == null) { errorParada = "No se pudo leer la foto. Toma otra."; return@launch }
+                if (bytes.size > 5 * 1024 * 1024) { errorParada = "La foto pesa más de 5 MB. Toma otra."; return@launch }
+                if (iniciarAntes) {
+                    when (val ini = safeCall { api.iniciarParada(paradaId) }) {
+                        is ApiResult.Ok -> aplicar(ini.datos)
+                        // Ya estaba en camino: se puede entregar directo.
+                        is ApiResult.Err -> if (ini.error.codigo != "parada_en_camino") { errorParada = ini.error.mensaje; return@launch }
+                    }
+                }
+                val parte = MultipartBody.Part.createFormData("foto", "evidencia.jpg", bytes.toRequestBody("image/jpeg".toMediaType()))
+                when (val r = safeCall { api.entregarParada(paradaId, parte) }) {
+                    is ApiResult.Ok -> { aplicar(r.datos); okParada = "¡Entregado! Se guardó la foto de evidencia."; alTerminar() }
+                    is ApiResult.Err -> errorParada = r.error.mensaje
+                }
+            } finally {
+                procesando = null
+                cargarDisponibilidad()
+                cargarRutas(silencioso = true)
+            }
         }
     }
 

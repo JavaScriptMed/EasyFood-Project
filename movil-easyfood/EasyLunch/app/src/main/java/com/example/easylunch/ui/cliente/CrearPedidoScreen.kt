@@ -67,9 +67,12 @@ private fun FormularioPedido(
         mutableStateOf(direcciones.firstOrNull { it.predeterminada == true && !it.fueraDeCobertura }?.id
             ?: direcciones.firstOrNull { !it.fueraDeCobertura }?.id)
     }
-    var tiempos by remember { mutableStateOf(setOf<String>()) }
-    var conExtra by remember { mutableStateOf(false) }
-    var extras by remember { mutableStateOf(mapOf<String, Int>()) }
+    // Parte de lo que la persona agregó con "+" en el menú y le devuelve los cambios.
+    val inicial = remember { vm.borrador.value }
+    var tiempos by remember { mutableStateOf(inicial.tiempos) }
+    var conExtra by remember { mutableStateOf(inicial.extras.isNotEmpty()) }
+    var extras by remember { mutableStateOf(inicial.extras) }
+    LaunchedEffect(tiempos, conExtra, extras) { vm.ponerBorrador(tiempos, if (conExtra) extras else emptyMap()) }
 
     val paquete = paquetes.firstOrNull { it.id == paqueteId }
     val todosDias = semana.entrega.dias_de_comida
@@ -104,10 +107,10 @@ private fun FormularioPedido(
         paquetes.forEach { p ->
             Opcion(seleccionado = p.id == paqueteId, onClick = { paqueteId = p.id }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(p.nombre, fontWeight = FontWeight.Bold, color = TextoTitulo, modifier = Modifier.weight(1f))
+                    Text(Formato.nombre(p.nombre), fontWeight = FontWeight.Bold, color = TextoTitulo, modifier = Modifier.weight(1f))
                     p.descuento_porcentaje?.takeIf { it > 0 }?.let { Etiqueta("${if (it % 1.0 == 0.0) it.toInt() else it} % de descuento") }
                 }
-                p.detalle?.let { Text(it, color = TextoSuave, fontSize = 14.sp) }
+                p.detalle?.let { Text(Formato.nombre(it), color = TextoSuave, style = MaterialTheme.typography.bodyMedium) }
             }
         }
 
@@ -116,13 +119,13 @@ private fun FormularioPedido(
         if (direcciones.isEmpty()) AvisoInfo("Agrega una dirección para poder pedir.")
         direcciones.forEach { d ->
             Opcion(seleccionado = d.id == direccionId, habilitado = !d.fueraDeCobertura, onClick = { direccionId = d.id }) {
-                Text(d.etiqueta ?: "Dirección", fontWeight = FontWeight.Bold, color = if (d.fueraDeCobertura) TextoSuave else TextoTitulo)
+                Text(Formato.nombre(d.etiqueta ?: "Dirección"), fontWeight = FontWeight.Bold, color = if (d.fueraDeCobertura) TextoSuave else TextoTitulo)
                 Text(d.direccion, color = TextoSuave, fontSize = 14.sp)
-                if (d.fueraDeCobertura) Etiqueta("Fuera de cobertura · no se puede usar para pedir", Color(0xFFFDECEA), RojoError)
-                else d.zona?.let { Etiqueta("Zona: $it", Color(0xFFE8F5E9), VerdeOk) }
+                if (d.fueraDeCobertura) Etiqueta("Fuera de cobertura · no se puede usar para pedir", FondoError, RojoError)
+                else d.zona?.let { Etiqueta("Zona: ${Formato.nombre(it)}", FondoOk, VerdeOk) }
             }
         }
-        TextButton(onClick = onAgregarDireccion) { Text("+ Agregar dirección", color = Color(0xFF8A6100)) }
+        TextButton(onClick = onAgregarDireccion) { Text("+ Agregar dirección", color = AcentoTexto) }
 
         Spacer(Modifier.height(16.dp))
         Seccion("3. Comidas por día")
@@ -130,7 +133,7 @@ private fun FormularioPedido(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TIEMPOS.forEach { t ->
                 FilterChip(selected = t in tiempos, onClick = { tiempos = if (t in tiempos) tiempos - t else tiempos + t },
-                    label = { Text(Formato.tiempoComida(t)) })
+                    label = { TextoPesoAnimado(Formato.tiempoComida(t), t in tiempos) }, modifier = Modifier.heightIn(min = 48.dp))
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -148,13 +151,14 @@ private fun FormularioPedido(
                     val c = celda(fecha, t)
                     val rechazado = semana.menu[fecha]?.celdas?.get(t)?.let { rechazados[fecha]?.contains(it.platillo_id) } == true
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(Formato.tiempoComida(t), color = TextoSuave, modifier = Modifier.width(84.dp), fontSize = 14.sp)
+                        Text(Formato.tiempoComida(t), color = TextoSuave, modifier = Modifier.widthIn(min = 72.dp), style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.width(8.dp))
                         when {
                             c != null -> {
                                 FotoPlatillo(c.foto_url, Modifier.size(40.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text(c.platillo_nombre, modifier = Modifier.weight(1f), color = TextoTitulo)
-                                Text(Formato.dinero(c.precio_venta), fontSize = 13.sp, color = Color(0xFF8A6100))
+                                Text(Formato.nombre(c.platillo_nombre), modifier = Modifier.weight(1f), color = TextoTitulo)
+                                Text(Formato.dinero(c.precio_venta), fontSize = 13.sp, color = AcentoTexto)
                             }
                             rechazado -> Text("Sin porciones este día", color = RojoError, fontSize = 14.sp, modifier = Modifier.weight(1f))
                             else -> Text("No hay platillo este día", color = RojoError, fontSize = 14.sp, modifier = Modifier.weight(1f))
@@ -169,8 +173,8 @@ private fun FormularioPedido(
                     opciones.forEach { (t, c) ->
                         Row(Modifier.fillMaxWidth().clickable { extras = extras + (fecha to c.platillo_id) }, verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(selected = extras[fecha] == c.platillo_id, onClick = { extras = extras + (fecha to c.platillo_id) })
-                            Text("${c.platillo_nombre} (${Formato.tiempoComida(t).lowercase()})", modifier = Modifier.weight(1f), fontSize = 14.sp)
-                            Text(Formato.dinero(c.precio_venta), fontSize = 13.sp, color = Color(0xFF8A6100))
+                            Text("${Formato.nombre(c.platillo_nombre)} (${Formato.tiempoComida(t).lowercase()})", modifier = Modifier.weight(1f), fontSize = 14.sp)
+                            Text(Formato.dinero(c.precio_venta), fontSize = 13.sp, color = AcentoTexto)
                         }
                     }
                 }
@@ -205,6 +209,7 @@ private fun FormularioPedido(
             cargando = vm.creandoPedido
         )
         Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.navigationBarsPadding().imePadding())
     }
 }
 
@@ -219,8 +224,8 @@ private fun Opcion(seleccionado: Boolean, onClick: () -> Unit, habilitado: Boole
         onClick = onClick, enabled = habilitado,
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(if (seleccionado) 2.dp else 1.dp, if (seleccionado) Mostaza else Color(0xFFE0E0E0)),
-        colors = CardDefaults.cardColors(containerColor = if (seleccionado) MostazaClaro else Color.White, disabledContainerColor = Color(0xFFF3F3F3))
+        border = BorderStroke(if (seleccionado) 2.dp else 1.dp, if (seleccionado) Mostaza else Borde),
+        colors = CardDefaults.cardColors(containerColor = if (seleccionado) MostazaClaro else Superficie, disabledContainerColor = SuperficieVariante)
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             RadioButton(selected = seleccionado, onClick = onClick, enabled = habilitado)

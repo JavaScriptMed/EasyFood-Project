@@ -37,8 +37,3 @@ data class UserProfileDto(
 data class MensajeResponse(val mensaje: String? = null, val message: String? = null) {
     val texto: String? get() = mensaje ?: message
 }
-
-data class SolicitarRestablecerRequest(val correo: String)
-data class SolicitarRestablecerResponse(val enviado: Boolean?)
-data class ValidarRestablecerResponse(val valido: Boolean, val correo_oculto: String?, val motivo: String?)
-data class RestablecerRequest(val contrasena: String)

@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Receipt
@@ -30,12 +31,13 @@ import com.stripe.android.paymentsheet.PaymentSheetResult
 import com.stripe.android.paymentsheet.rememberPaymentSheet
 import java.time.Instant
 
+@Composable
 private fun colorEstado(e: String): Pair<Color, Color> = when (e) {
-    "pendiente_pago" -> Color(0xFFFFF4D6) to Color(0xFF8A6100)
-    "recibido", "activo" -> Color(0xFFE3F2FD) to Color(0xFF1565C0)
-    "completado" -> Color(0xFFE8F5E9) to VerdeOk
-    "cancelado" -> Color(0xFFFDECEA) to RojoError
-    else -> Color(0xFFEEEEEE) to TextoSuave
+    "pendiente_pago" -> MostazaClaro to AcentoTexto
+    "recibido", "activo" -> FondoInfo to AzulInfo
+    "completado" -> FondoOk to VerdeOk
+    "cancelado" -> FondoError to RojoError
+    else -> SuperficieVariante to TextoSuave
 }
 
 @Composable
@@ -48,43 +50,6 @@ private fun venceEn(p: PedidoDto, leidoEn: Long): Instant? =
     if (p.estado != "pendiente_pago") null
     else Formato.momento(p.vence_pago_en)?.toInstant()
         ?: p.segundos_para_pagar?.let { Instant.ofEpochMilli(leidoEn).plusSeconds(it) }
-
-@Composable
-fun PedidosScreen(vm: ClienteViewModel, onNuevo: () -> Unit, onAbrir: (Int) -> Unit) {
-    LaunchedEffect(Unit) { vm.cargarPedidos() }
-    val leido = remember(vm.pedidos) { System.currentTimeMillis() }
-    Scaffold(
-        containerColor = FondoApp,
-        topBar = { BarraSuperior("Mis pedidos", acciones = { IconButton(onClick = vm::cargarPedidos) { Icon(Icons.Default.Refresh, "Actualizar") } }) },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = onNuevo, containerColor = Mostaza, contentColor = Color.Black,
-                icon = { Icon(Icons.Default.Add, null) }, text = { Text("Nuevo pedido", fontWeight = FontWeight.Bold) })
-        }
-    ) { padding ->
-        CargaView(
-            vm.pedidos, onReintentar = vm::cargarPedidos, modifier = Modifier.padding(padding),
-            esVacio = { it.isEmpty() },
-            vacio = { PantallaVacia("Aún no tienes pedidos", "Arma tu pedido de la semana: llega todo junto el sábado.", Modifier.padding(padding), Icons.Default.Receipt) }
-        ) { lista ->
-            LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(lista, key = { it.id }) { p ->
-                    Tarjeta(onClick = { onAbrir(p.id) }) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(p.folio ?: "Pedido ${p.id}", fontWeight = FontWeight.Bold, color = TextoTitulo, modifier = Modifier.weight(1f))
-                            EtiquetaEstado(p.estado)
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        p.plan_nombre?.let { Text(it, color = TextoSuave, fontSize = 14.sp) }
-                        Text("Entrega: ${Formato.diaLargo(p.fecha_entrega)}", color = TextoSuave, fontSize = 14.sp)
-                        FilaDato("Total", Formato.dinero(p.total), negrita = true)
-                        venceEn(p, leido)?.let { CuentaRegresiva(it, "Paga antes de:") }
-                    }
-                }
-            }
-        }
-    }
-}
-
 @Composable
 fun DetallePedidoScreen(vm: ClienteViewModel, id: Int, onBack: () -> Unit, onPedirDeNuevo: () -> Unit) {
     val context = LocalContext.current
@@ -107,6 +72,7 @@ fun DetallePedidoScreen(vm: ClienteViewModel, id: Int, onBack: () -> Unit, onPed
         }
     }
     var calificarEntrega by remember { mutableStateOf(false) }
+    var recibir by remember { mutableStateOf(false) }
     var calificarPlatillo by remember { mutableStateOf<Pair<String, PedidoPlatilloDto>?>(null) }
 
     Column(Modifier.fillMaxSize().background(FondoApp)) {
@@ -123,10 +89,10 @@ fun DetallePedidoScreen(vm: ClienteViewModel, id: Int, onBack: () -> Unit, onPed
                         EtiquetaEstado(p.estado)
                     }
                     Spacer(Modifier.height(8.dp))
-                    p.plan_nombre?.let { FilaDato("Paquete", it) }
+                    p.plan_nombre?.let { FilaDato("Paquete", Formato.nombre(it)) }
                     FilaDato("Entrega", Formato.diaLargo(p.fecha_entrega))
                     p.dias?.firstOrNull()?.estado?.let { FilaDato("Estado de la entrega", Formato.estadoEntrega(it)) }
-                    p.zona?.let { FilaDato("Zona", it) }
+                    p.zona?.let { FilaDato("Zona", Formato.nombre(it)) }
                     p.direccion_entrega?.let { FilaDato("Dirección", it) }
                     p.referencias?.let { FilaDato("Referencias", it) }
                     if (p.tiene_evidencia == true) {
@@ -172,8 +138,24 @@ fun DetallePedidoScreen(vm: ClienteViewModel, id: Int, onBack: () -> Unit, onPed
                 }
 
                 if (ClienteViewModel.sePuedeCalificar(p)) {
-                    OutlinedButton(onClick = { vm.limpiarCalificacion(); calificarEntrega = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Calificar la entrega")
+                    val recibido = remember(p, vm.resultadoRecibido) { vm.estaRecibido(context, p) }
+                    Tarjeta {
+                        if (recibido) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.CheckCircle, null, tint = VerdeOk)
+                                Spacer(Modifier.width(8.dp))
+                                Text(p.recibido_en?.let { "Recibido el ${Formato.momentoLargo(it)}. ¡Gracias!" } ?: "Pedido recibido. ¡Gracias!",
+                                    color = VerdeOk, fontWeight = FontWeight.SemiBold)
+                            }
+                        } else {
+                            Text("¿Ya te llegó tu pedido?", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TextoTitulo)
+                            Text("Confírmalo y califica la comida y al repartidor.", color = TextoSuave, fontSize = 14.sp)
+                            Spacer(Modifier.height(10.dp))
+                            BotonPrincipal("Recibido", { vm.limpiarRecibido(); recibir = true })
+                        }
+                    }
+                    TextButton(onClick = { vm.limpiarCalificacion(); calificarEntrega = true }) {
+                        Text(if (recibido) "Calificar la entrega" else "Solo calificar la entrega")
                     }
                 }
 
@@ -187,11 +169,11 @@ fun DetallePedidoScreen(vm: ClienteViewModel, id: Int, onBack: () -> Unit, onPed
                             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(if (pl.es_extra == true) "Extra" else Formato.tiempoComida(pl.tiempo_comida),
                                     color = TextoSuave, fontSize = 14.sp, modifier = Modifier.width(84.dp))
-                                Text(pl.platillo_nombre ?: "—", modifier = Modifier.weight(1f), color = TextoTitulo)
-                                Text(Formato.dinero(pl.precio_congelado), fontSize = 13.sp, color = Color(0xFF8A6100))
+                                Text(Formato.nombre(pl.platillo_nombre), modifier = Modifier.weight(1f), color = TextoTitulo)
+                                Text(Formato.dinero(pl.precio_congelado), fontSize = 13.sp, color = AcentoTexto)
                             }
                             if (ClienteViewModel.sePuedeCalificar(p) && pl.platillo_id != null && d.fecha != null) {
-                                TextButton(onClick = { vm.limpiarCalificacion(); calificarPlatillo = d.fecha to pl }, contentPadding = PaddingValues(0.dp)) {
+                                TextButton(onClick = { vm.limpiarCalificacion(); calificarPlatillo = d.fecha to pl }, modifier = Modifier.heightIn(min = 48.dp)) {
                                     Text("Calificar este platillo", fontSize = 13.sp)
                                 }
                             }
@@ -200,6 +182,11 @@ fun DetallePedidoScreen(vm: ClienteViewModel, id: Int, onBack: () -> Unit, onPed
                 }
                 Spacer(Modifier.height(24.dp))
             }
+
+            if (recibir) DialogoRecibido(
+                p, enviando = vm.enviandoRecibido, resultado = vm.resultadoRecibido,
+                onCerrar = { recibir = false }
+            ) { entrega, platillos -> vm.confirmarRecibido(context, p.id, entrega, platillos) }
 
             if (calificarEntrega) DialogoCalificarEntrega(vm, onCerrar = { calificarEntrega = false }) { punt, trato, emp, com ->
                 vm.calificarEntrega(p.id, CalificarEntregaRequest(p.fecha_entrega ?: "", punt, trato, emp, com.ifBlank { null }))
@@ -285,3 +272,69 @@ private fun DialogoCalificarEntrega(vm: ClienteViewModel, onCerrar: () -> Unit, 
 @Composable
 private fun DialogoCalificarPlatillo(vm: ClienteViewModel, nombre: String, onCerrar: () -> Unit, onEnviar: (Int, String) -> Unit) =
     DialogoCalificarPlatillo(nombre, vm.calificando, vm.resultadoCalificacion, onCerrar, onEnviar)
+
+/** "Recibido": confirma la entrega y califica al repartidor y cada platillo del pedido en un solo paso. */
+@Composable
+internal fun DialogoRecibido(
+    p: PedidoDto, enviando: Boolean, resultado: List<String>?,
+    onCerrar: () -> Unit,
+    onEnviar: (CalificarEntregaRequest, List<Pair<String, CalificarPlatilloClienteRequest>>) -> Unit
+) {
+    var punt by remember { mutableIntStateOf(0) }
+    var trato by remember { mutableIntStateOf(0) }
+    var emp by remember { mutableIntStateOf(0) }
+    var comRepartidor by remember { mutableStateOf("") }
+    // Un platillo por (día, platillo): el servidor califica cada uno por su fecha de comida.
+    val platillos = remember(p) {
+        p.dias.orEmpty().flatMap { d ->
+            d.platillos.orEmpty().filter { it.platillo_id != null && d.fecha != null }.map { pl -> Triple(d.fecha!!, pl.platillo_id!!, pl.platillo_nombre ?: "Platillo") }
+        }.distinctBy { it.first to it.second }
+    }
+    val estrellas = remember(p) { mutableStateMapOf<Pair<String, Int>, Int>() }
+    var comComida by remember { mutableStateOf("") }
+    val exito = resultado?.isEmpty() == true
+
+    AlertDialog(
+        onDismissRequest = { if (!enviando) onCerrar() },
+        title = { Text(if (exito) "¡Gracias!" else "Pedido recibido") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (exito) {
+                    AvisoOk("Marcaste tu pedido como recibido y enviamos tus calificaciones.")
+                } else {
+                    Text("Repartidor", fontWeight = FontWeight.Bold, color = TextoTitulo)
+                    Estrellas(punt, { punt = it }, "Puntualidad")
+                    Estrellas(trato, { trato = it }, "Trato del repartidor")
+                    Estrellas(emp, { emp = it }, "Empaque")
+                    CampoTexto(comRepartidor, { if (it.length <= 500) comRepartidor = it }, "Comentario para el repartidor (opcional)", lineas = 2)
+                    if (platillos.isNotEmpty()) {
+                        Spacer(Modifier.height(12.dp))
+                        Text("Comida", fontWeight = FontWeight.Bold, color = TextoTitulo)
+                        Text("Califica los platillos que quieras.", color = TextoSuave, fontSize = 13.sp)
+                        platillos.forEach { (fecha, pid, nombre) ->
+                            Estrellas(estrellas[fecha to pid] ?: 0, { estrellas[fecha to pid] = it }, "$nombre · ${Formato.diaCorto(fecha)}")
+                        }
+                        CampoTexto(comComida, { if (it.length <= 500) comComida = it }, "Comentario de la comida (opcional)", lineas = 2)
+                    }
+                    resultado?.takeIf { it.isNotEmpty() }?.let { AvisoError(it.joinToString("\n")) }
+                }
+            }
+        },
+        confirmButton = {
+            if (exito) TextButton(onClick = onCerrar) { Text("Listo") }
+            else TextButton(
+                onClick = {
+                    val entrega = CalificarEntregaRequest(p.fecha_entrega ?: "", punt, trato, emp, comRepartidor.trim().ifBlank { null })
+                    val calificados = platillos.mapNotNull { (fecha, pid, nombre) ->
+                        estrellas[fecha to pid]?.takeIf { it > 0 }?.let { n ->
+                            nombre to CalificarPlatilloClienteRequest(fecha, pid, n, comComida.trim().ifBlank { null })
+                        }
+                    }
+                    onEnviar(entrega, calificados)
+                },
+                enabled = punt > 0 && trato > 0 && emp > 0 && !enviando
+            ) { Text(if (enviando) "Enviando…" else "Confirmar recibido") }
+        },
+        dismissButton = { if (!exito) TextButton(onClick = onCerrar, enabled = !enviando) { Text("Cancelar") } }
+    )
+}
