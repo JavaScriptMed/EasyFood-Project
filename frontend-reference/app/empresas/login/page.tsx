@@ -25,7 +25,7 @@ export default function EmpresaLogin() {
 
   return (
     <main className="min-h-screen bg-[#111c25] text-white lg:grid lg:grid-cols-[1.05fr_.95fr]">
-      <section className="relative hidden min-h-screen overflow-hidden bg-[#e7b31c] p-10 lg:flex lg:flex-col lg:justify-between">
+      <section className="relative hidden overflow-hidden bg-[#e7b31c] lg:min-h-screen p-10 lg:flex lg:flex-col lg:justify-between">
         <div className="relative z-10 flex items-center gap-3 text-[#101b24]">
           <div className="grid size-11 place-items-center rounded-2xl bg-[#101b24] text-[#e7b31c]"><Building2 /></div>
           <span className="font-display text-2xl font-extrabold">EasyLunch</span>

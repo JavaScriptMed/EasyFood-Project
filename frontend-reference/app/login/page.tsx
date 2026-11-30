@@ -25,7 +25,7 @@ export default function LoginPage() {
 
   return (
     <main className="min-h-screen bg-[#111c25] text-white lg:grid lg:grid-cols-[1.05fr_.95fr]">
-      <section className="relative hidden min-h-screen overflow-hidden bg-[#e7b31c] p-10 lg:flex lg:flex-col lg:justify-between">
+      <section className="relative hidden overflow-hidden bg-[#e7b31c] lg:min-h-screen p-10 lg:flex lg:flex-col lg:justify-between">
         <div className="absolute inset-0 opacity-30" aria-hidden="true">
           <span className="speed-line speed-line-one" />
           <span className="speed-line speed-line-two" />

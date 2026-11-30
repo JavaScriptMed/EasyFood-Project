@@ -19,7 +19,7 @@ export function AuthShell({ portal, eyebrow, titulo, descripcion, volverAlInicio
   const { Icono, ...texto } = marca[portal]
   return (
     <main className="min-h-screen bg-[#111c25] text-white lg:grid lg:grid-cols-[1.05fr_.95fr]">
-      <section className="relative hidden min-h-screen overflow-hidden bg-[#e7b31c] p-10 lg:flex lg:flex-col lg:justify-between">
+      <section className="relative hidden overflow-hidden bg-[#e7b31c] lg:min-h-screen p-10 lg:flex lg:flex-col lg:justify-between">
         <div aria-hidden="true" className="absolute -right-24 -top-24 size-[28rem] rounded-full bg-white/10" />
         <div aria-hidden="true" className="absolute -bottom-32 -left-20 size-[26rem] rounded-full bg-[#101b24]/[0.06]" />
         <div className="relative z-10 flex items-center gap-3 text-[#101b24]">
