@@ -1,7 +1,6 @@
 'use client'
 
 import { MotionConfig } from 'motion/react'
-import { Comercial } from '@/components/landing/comercial'
 import { ComoFunciona } from '@/components/landing/como-funciona'
 import { Contacto } from '@/components/landing/contacto'
 import { Hero } from '@/components/landing/hero'
@@ -21,7 +20,6 @@ export default function Inicio() {
         <Nav />
         <main id="contenido">
           <Hero />
-          <Comercial />
           <ComoFunciona />
           <Platillos />
           <ParaQuien />

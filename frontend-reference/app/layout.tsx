@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { DM_Sans, Inter, Plus_Jakarta_Sans } from 'next/font/google'
+import { DemoCuentas } from '@/components/demo-cuentas'
 import { PantallaDeCarga } from '@/components/pantalla-de-carga'
 import { AvisosTema } from '@/components/tema'
 import { scriptTema } from '@/lib/tema'
@@ -47,6 +48,7 @@ export default function RootLayout({
       <body className={`${inter.variable} ${jakarta.variable} ${dmSans.variable} antialiased`}>
         <PantallaDeCarga />
         {children}
+        <DemoCuentas />
         <AvisosTema />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

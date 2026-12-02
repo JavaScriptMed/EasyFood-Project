@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'motion/react'
 import { useState } from 'react'
-import { Gamepad2, UtensilsCrossed } from 'lucide-react'
+import { UtensilsCrossed } from 'lucide-react'
 import { Acceso } from './acceso'
 import { Magnetico } from './ui'
 
@@ -36,8 +36,6 @@ export function Nav() {
           {enlaces.map(([texto, href]) => <li key={href}><a href={href} className="text-sm font-medium text-lcream/80 transition-colors hover:text-lgold">{texto}</a></li>)}
         </ul>
         <div className="flex items-center gap-1 sm:gap-3">
-          {/* Fuera de la lista de anclas para que también se vea en celular. */}
-          <Link href="/juego" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-1.5 py-2 text-sm font-medium text-lcream/80 transition-colors hover:text-lgold sm:px-3"><Gamepad2 className="hidden size-4 text-lgold sm:block" aria-hidden="true" />Juego</Link>
           <Acceso />
           <Magnetico className="hidden sm:inline-block"><a href="#contacto" className="inline-flex items-center rounded-full bg-lgold px-5 py-2.5 text-sm font-semibold text-lbg transition-colors hover:bg-[#f0bb2c]">Quiero para mi empresa</a></Magnetico>
         </div>

@@ -1,4 +1,6 @@
-# EasyLunch · front (Next.js) conectado al backend
+# EasyLunch · front (Next.js) · demo de portafolio
+
+> **Esta versión corre en modo demo por defecto**: datos de ejemplo, sin backend y sin variables de entorno. Al abrir la portada aparece una ventana con las cuentas de prueba (también en el botón «Cuentas demo»): `admin@easylunch.test`, `soporte@easylunch.test`, `rrhh@nexo.test` y `comedor@easylunch.test`, contraseña `Demo1234` (en la demo cualquier contraseña funciona). Para conectarlo al backend real pon `NEXT_PUBLIC_USAR_MOCK=false`.
 
 El front habla con el backend de Laravel (`../easyfood`, API en `/api/v1`). Con el backend encendido y datos cargados, todos los portales funcionan con datos reales.
 
@@ -24,7 +26,7 @@ npm run build                     # compila para producción (también revisa lo
 | Variable | Qué hace |
 |---|---|
 | `NEXT_PUBLIC_API_URL` | Dirección de la API de Laravel, con `https` y sin barra final (`http://localhost:8000` en local, `https://api.tu-dominio.com` en producción). Se lee al **compilar**: si la cambias, vuelve a desplegar. |
-| `NEXT_PUBLIC_USAR_MOCK` | `true` = pantallas con datos de ejemplo y sin backend; `false` o sin definir = backend real. En producción, `false`. |
+| `NEXT_PUBLIC_USAR_MOCK` | Sin definir o `true` = demo con datos de ejemplo y sin backend (por defecto); `false` = backend real. |
 
 No pongas claves aquí: las variables `NEXT_PUBLIC_*` terminan dentro del JavaScript que baja el navegador.
 
@@ -32,7 +34,7 @@ No pongas claves aquí: las variables `NEXT_PUBLIC_*` terminan dentro del JavaSc
 
 1. En Vercel: **Add New → Project** y elige el repositorio.
 2. **Root Directory: `frontend-reference`**. Framework: Next.js (lo detecta solo). Install Command y Build Command, los de siempre (`npm install` y `npm run build`).
-3. **Environment Variables** (Production y Preview): `NEXT_PUBLIC_API_URL` = `https://api.tu-dominio.com` y `NEXT_PUBLIC_USAR_MOCK` = `false`.
+3. **Environment Variables** (Production y Preview): `NEXT_PUBLIC_API_URL` = `https://api.tu-dominio.com` y `NEXT_PUBLIC_USAR_MOCK` = `false` (solo si hay backend; para la demo no hace falta ninguna variable).
 4. Deploy. Después pon el dominio que te dé Vercel en `CORS_ALLOWED_ORIGINS` y `FRONTEND_URL` del backend (ver `easyfood/DESPLIEGUE.md`, paso 9).
 
 En local, el backend solo acepta peticiones del front en `http://localhost:3000` (o `127.0.0.1:3000`); si usas otro puerto, agrégalo en `CORS_ALLOWED_ORIGINS` del `.env` del backend.
@@ -107,4 +109,4 @@ En el chat de un ticket (`/admin/soporte`) el clip abre el selector de archivos:
 
 ## Probar sin backend
 
-`NEXT_PUBLIC_USAR_MOCK=true` en `.env.local` y reinicia `npm run dev`: todo vuelve a los datos de ejemplo.
+`NEXT_PUBLIC_USAR_MOCK=true` en `.env.local` (o simplemente no la definas) y reinicia `npm run dev`: todo vuelve a los datos de ejemplo.
