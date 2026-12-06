@@ -256,6 +256,105 @@
   --color-lbg: #0e161d;
   --color-lgold: #e0a813;
   --color-lcream: #faf8f2;
+  --color-lpaper: #f2ebdd;
+  --color-lgold-deep: #7a5800;
+  --color-lgold-claro: #f0bb2c;
+  --color-lsurface: #111b23;
+}
+
+:root {
+  --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Serif editorial para titulares (con cursiva para el acento) y monoespaciada solo para datos: horas, kcal, días. */
+.font-serif-display {
+  font-family: var(--font-newsreader), 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  font-optical-sizing: auto;
+}
+
+.font-mono-dato {
+  font-family: var(--font-plex-mono), 'IBM Plex Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.landing ::selection {
+  background: #e0a813;
+  color: #0e161d;
+}
+
+.landing p,
+.landing li {
+  text-wrap: pretty;
+}
+
+.landing input,
+.landing textarea {
+  caret-color: #e0a813;
+}
+
+/* Botones: respuesta táctil breve al presionar. */
+.landing :is(a, button).presionable {
+  transition-property: transform, background-color, color, border-color, box-shadow;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-salida);
+}
+
+.landing :is(a, button).presionable:active {
+  transform: scale(0.97);
+}
+
+/* Secciones de papel: la página cambia de luz sin cambiar de marca. */
+.landing-papel {
+  background-color: #f2ebdd;
+  color: #0e161d;
+}
+
+.landing-papel :focus-visible {
+  outline-color: #7a5800;
+}
+
+/* Comanda: el ticket de la cocina, con borde perforado arriba y abajo. */
+.comanda {
+  --diente: 7px;
+  background-color: #faf8f2;
+  color: #0e161d;
+  -webkit-mask:
+    radial-gradient(circle at 50% 0, transparent calc(var(--diente) - 0.5px), #000 var(--diente)) top / calc(var(--diente) * 2.4) 51% repeat-x,
+    radial-gradient(circle at 50% 100%, transparent calc(var(--diente) - 0.5px), #000 var(--diente)) bottom / calc(var(--diente) * 2.4) 51% repeat-x;
+  mask:
+    radial-gradient(circle at 50% 0, transparent calc(var(--diente) - 0.5px), #000 var(--diente)) top / calc(var(--diente) * 2.4) 51% repeat-x,
+    radial-gradient(circle at 50% 100%, transparent calc(var(--diente) - 0.5px), #000 var(--diente)) bottom / calc(var(--diente) * 2.4) 51% repeat-x;
+}
+
+@keyframes sello {
+  from {
+    transform: scale(1.25) rotate(-14deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(-8deg);
+    opacity: 1;
+  }
+}
+
+.sello {
+  transform: rotate(-8deg);
+  animation: sello 420ms var(--ease-salida) both;
+}
+
+/* Menús emergentes: crecen desde el botón que los abre. */
+.emergente {
+  transform-origin: var(--transform-origin);
+  transition: opacity 180ms var(--ease-salida), transform 180ms var(--ease-salida);
+}
+
+.emergente[data-starting-style],
+.emergente[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
 }
 
 .font-body {
@@ -281,7 +380,6 @@ html {
 .landing :focus-visible {
   outline: 2px solid #e0a813;
   outline-offset: 3px;
-  border-radius: 0.5rem;
 }
 
 /* Partículas del hero: solo transform y opacity, y quietas si el usuario pide menos movimiento. */
@@ -359,37 +457,12 @@ html {
   background-color: #0e161d;
   background-image: url('/fondo/patron-verduras.webp');
   background-size: 540px 540px;
-  opacity: 0.3;
+  opacity: 0.12;
 }
 
-/* Conector punteado entre los pasos: puntos dorados que avanzan de un paso al siguiente. */
-@keyframes landing-puntos {
-  to {
-    background-position: 28px 0;
-  }
-}
-
-.landing-puntos {
-  background-image: radial-gradient(circle, #e0a813 2.2px, transparent 2.8px);
-  background-size: 14px 8px;
-  background-repeat: repeat-x;
-  background-position: 0 center;
-  animation: landing-puntos 1.6s linear infinite;
-}
-
-/* Respiración del borde dorado de las tarjetas. */
-@keyframes landing-brillo {
-  0%,
-  100% {
-    box-shadow: 0 0 0 1px rgba(224, 168, 19, 0.75), 0 0 26px -6px rgba(224, 168, 19, 0.35);
-  }
-  50% {
-    box-shadow: 0 0 0 1px rgba(224, 168, 19, 0.95), 0 0 46px -4px rgba(224, 168, 19, 0.6);
-  }
-}
-
+/* Borde dorado fino de las superficies destacadas (quieto: el movimiento queda para los momentos que lo merecen). */
 .landing-brillo {
-  animation: landing-brillo 4.2s ease-in-out infinite;
+  box-shadow: 0 0 0 1px rgba(224, 168, 19, 0.55), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
 }
 
 /* Pantalla de carga: camioneta en marcha con barra de progreso. */
@@ -483,8 +556,7 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-puntos,
-  .landing-brillo,
+  .sello,
   .carga-camion,
   .carga-rueda,
   .carga-camino,
@@ -497,6 +569,14 @@ html {
   .carga-humo,
   .carga-polvo {
     opacity: 0.4;
+  }
+
+  .emergente {
+    transition: none;
+  }
+
+  .landing :is(a, button).presionable:active {
+    transform: none;
   }
 }
 

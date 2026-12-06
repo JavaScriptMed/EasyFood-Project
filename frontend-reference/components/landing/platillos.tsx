@@ -3,20 +3,11 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { ChevronLeft, ChevronRight, Flame, UtensilsCrossed } from 'lucide-react'
-import { Encabezado, Reveal } from './ui'
+import { platillos, type Platillo } from './menu'
+import { Acento, Encabezado, Reveal } from './ui'
 
-const platillos = [
-  { nombre: 'Pollo teriyaki con arroz', kcal: 520, etiquetas: ['Alto en proteína', 'Sin lácteos'], foto: '/platillos/pollo-teriyaki.webp', encuadre: '50% 50%', descripcion: 'Pollo glaseado con arroz jazmín y verduras salteadas, en plato hondo, vista cenital.' },
-  { nombre: 'Bowl mexicano', kcal: 480, etiquetas: ['Vegetariano', 'Con fibra'], foto: '/platillos/bowl-mexicano.webp', encuadre: '50% 50%', descripcion: 'Arroz, frijoles negros, elote, aguacate y pico de gallo en un bowl.' },
-  { nombre: 'Enchiladas verdes', kcal: 560, etiquetas: ['Tradicional', 'Con pollo'], foto: '/platillos/enchiladas-verdes.webp', encuadre: '42% 50%', descripcion: 'Tres enchiladas bañadas en salsa verde con crema, cebolla y queso.' },
-  { nombre: 'Avena con frutos rojos', kcal: 290, etiquetas: ['Desayuno', 'Ligero'], foto: '/platillos/avena-frutos-rojos.webp', encuadre: '62% 50%', descripcion: 'Avena cremosa con fresas, zarzamoras y nuez tostada.' },
-  { nombre: 'Tacos fit', kcal: 410, etiquetas: ['Alto en proteína', 'Bajo en carbohidratos'], foto: '/platillos/tacos-fit.webp', encuadre: '45% 50%', descripcion: 'Tacos de tortilla de nopal con pollo a la plancha y salsa fresca.' },
-  { nombre: 'Pozole ligero', kcal: 380, etiquetas: ['Ligero', 'Sin gluten'], foto: '/platillos/pozole-ligero.webp', encuadre: '0% 50%', descripcion: 'Pozole rojo con pollo deshebrado, lechuga, rábano y limón.' },
-]
-
-const filtros = ['Todos', 'Alto en proteína', 'Vegetariano', 'Desayuno', 'Sin lácteos'] as const
-
-type Platillo = (typeof platillos)[number]
+const filtros = ['Todos', 'Alto en proteína', 'Ligero'] as const
+const filtrar = (f: (typeof filtros)[number]) => (f === 'Todos' ? [...platillos] : platillos.filter((p) => (p.etiquetas as readonly string[]).includes(f)))
 
 function Foto({ platillo }: { platillo: Platillo }) {
   const [falla, setFalla] = useState(false)
@@ -38,7 +29,7 @@ function posicion(d: number, ancho: number, reducido: boolean | null) {
   const lejos = Math.abs(d)
   const signo = Math.sign(d)
   return {
-    x: signo * Math.min(lejos, 3) * ancho * 0.64,
+    x: signo * Math.min(lejos, 3) * ancho * 0.72,
     scale: Math.max(0.6, 1 - lejos * 0.12),
     rotateY: reducido ? 0 : -signo * Math.min(lejos, 2) * 26,
     opacity: lejos === 0 ? 1 : lejos === 1 ? 0.95 : lejos === 2 ? 0.5 : 0,
@@ -52,7 +43,7 @@ export function Platillos() {
   const [anchoEscena, setAnchoEscena] = useState(1100)
   const escena = useRef<HTMLDivElement>(null)
 
-  const lista = useMemo(() => (filtro === 'Todos' ? platillos : platillos.filter((p) => p.etiquetas.includes(filtro))), [filtro])
+  const lista = useMemo(() => filtrar(filtro), [filtro])
   const indice = Math.min(activo, lista.length - 1)
   const ancho = Math.round(Math.min(330, Math.max(224, anchoEscena * 0.7)))
   const alto = Math.round(ancho * 0.8 + 250)
@@ -70,7 +61,7 @@ export function Platillos() {
   const ir = useCallback((i: number) => setActivo(Math.max(0, Math.min(lista.length - 1, i))), [lista.length])
   const elegirFiltro = (f: (typeof filtros)[number]) => {
     setFiltro(f)
-    const resultado = f === 'Todos' ? platillos : platillos.filter((p) => p.etiquetas.includes(f))
+    const resultado = filtrar(f)
     setActivo(Math.min(2, Math.floor((resultado.length - 1) / 2)))
   }
   function teclas(e: KeyboardEvent<HTMLDivElement>) {
@@ -85,16 +76,16 @@ export function Platillos() {
     <section id="platillos" className="relative overflow-hidden py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-6">
-          <Encabezado eyebrow="Platillos" titulo={['Lo que se', 'sirve esta semana.']} />
+          <Encabezado titulo={['Platillos que ya', <Acento key="a">se sirven.</Acento>]} entrada="Una muestra de lo que preparan los comedores. El menú de cada semana lo ves en la app." />
           <Reveal className="flex gap-2">
-            <button onClick={() => ir(indice - 1)} disabled={indice <= 0} aria-label="Platillo anterior" className="grid size-12 place-items-center rounded-full border border-lcream/40 text-lcream transition-colors hover:bg-lgold hover:text-lbg disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-lcream"><ChevronLeft className="size-5" aria-hidden="true" /></button>
-            <button onClick={() => ir(indice + 1)} disabled={indice >= lista.length - 1} aria-label="Platillo siguiente" className="grid size-12 place-items-center rounded-full border border-lcream/40 text-lcream transition-colors hover:bg-lgold hover:text-lbg disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-lcream"><ChevronRight className="size-5" aria-hidden="true" /></button>
+            <button onClick={() => ir(indice - 1)} disabled={indice <= 0} aria-label="Platillo anterior" className="presionable grid size-12 place-items-center rounded-full border border-lcream/40 text-lcream hover:bg-lgold hover:text-lbg disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-lcream"><ChevronLeft className="size-5" aria-hidden="true" /></button>
+            <button onClick={() => ir(indice + 1)} disabled={indice >= lista.length - 1} aria-label="Platillo siguiente" className="presionable grid size-12 place-items-center rounded-full border border-lcream/40 text-lcream hover:bg-lgold hover:text-lbg disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-lcream"><ChevronRight className="size-5" aria-hidden="true" /></button>
           </Reveal>
         </div>
         <Reveal className="mt-8">
           <ul aria-label="Filtrar platillos" className="flex flex-wrap gap-2.5">
             {filtros.map((f) => (
-              <li key={f}><button onClick={() => elegirFiltro(f)} aria-pressed={filtro === f} className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${filtro === f ? 'border-lgold bg-lgold text-lbg shadow-[0_8px_24px_-10px_rgba(224,168,19,0.9)]' : 'border-lcream/30 bg-lbg/60 text-lcream/90 hover:border-lgold hover:text-lgold'}`}>{f}</button></li>
+              <li key={f}><button onClick={() => elegirFiltro(f)} aria-pressed={filtro === f} className={`presionable inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${filtro === f ? 'border-lgold bg-lgold text-lbg' : 'border-lcream/30 bg-lbg/60 text-lcream/90 hover:border-lgold hover:text-lgold'}`}>{f}<span className={`font-mono-dato text-xs ${filtro === f ? 'text-lbg/70' : 'text-lcream/55'}`}>{filtrar(f).length}</span></button></li>
             ))}
           </ul>
         </Reveal>
@@ -123,20 +114,21 @@ export function Platillos() {
                 aria-roledescription="diapositiva"
                 aria-label={`${i + 1} de ${lista.length}: ${p.nombre}`}
                 aria-hidden={Math.abs(d) > 2}
+                inert={Math.abs(d) > 2}
                 initial={false}
                 animate={objetivo}
                 transition={transicion}
                 style={{ width: ancho, height: alto - 8, marginLeft: -ancho / 2, zIndex: 20 - Math.abs(d), transformStyle: 'preserve-3d', pointerEvents: Math.abs(d) > 2 ? 'none' : 'auto' }}
                 className="absolute left-1/2 top-0 will-change-transform"
               >
-                <article className={`relative flex h-full flex-col overflow-hidden rounded-3xl bg-[#101a22] text-lcream transition-shadow duration-500 ${central ? 'landing-brillo' : 'shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/10'}`}>
+                <article className={`relative flex h-full flex-col overflow-hidden rounded-3xl bg-lsurface text-lcream transition-shadow duration-500 ${central ? 'landing-brillo' : 'shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/10'}`}>
                   <div className="relative min-h-0 flex-1 overflow-hidden">
                     <div className="absolute inset-0"><Foto platillo={p} /></div>
-                    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-b from-transparent to-[#101a22]" />
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-b from-transparent to-lsurface" />
                   </div>
                   <div className="flex shrink-0 flex-col gap-3 p-5">
-                    <h3 className="font-heading text-2xl leading-tight">{p.nombre}</h3>
-                    <p className="flex items-center gap-1.5 text-sm font-medium text-lgold"><Flame className="size-4" aria-hidden="true" /> {p.kcal} kcal</p>
+                    <h3 className="font-serif-display text-[1.7rem] leading-tight">{p.nombre}</h3>
+                    <p className="font-mono-dato flex items-center gap-1.5 text-sm font-medium text-lgold"><Flame className="size-4" aria-hidden="true" /> {p.kcal} kcal</p>
                     <p className="line-clamp-3 text-sm leading-6 text-lcream/70">{p.descripcion}</p>
                     <ul className="flex flex-wrap gap-2">{p.etiquetas.map((e) => <li key={e} className="rounded-full border border-lcream/25 px-3 py-1 text-xs font-medium text-lcream/90">{e}</li>)}</ul>
                   </div>

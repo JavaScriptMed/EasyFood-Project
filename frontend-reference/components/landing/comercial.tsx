@@ -3,11 +3,11 @@
 import { ArrowRight, Play, RotateCcw } from 'lucide-react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { Encabezado } from './ui'
+import { Acento, botonOro, Encabezado } from './ui'
 
 const VIDEO = '/video/comercial.mp4'
-/** El cuadro del video que se usa de portada (segundos desde el inicio). */
-const SEGUNDO_DE_PORTADA = 3
+/** Portada propia: el video no se ve hasta que la persona lo pide, así ningún cuadro suelto hace de portada. */
+const PORTADA = '/para-quien/empresas.webp'
 
 /**
  * El comercial, como una «tarjeta de cine»: crece un poco al llegar a ella, solo suena si la persona lo pide, oscurece el resto
@@ -76,12 +76,12 @@ export function Comercial() {
   return (
     <section id="comercial" className="relative mx-auto max-w-7xl px-5 py-16 md:py-24 lg:px-8">
       <div aria-hidden="true" data-luz={reproduciendo ? 'apagada' : 'prendida'} className={`pointer-events-none fixed inset-0 z-[44] bg-black/70 transition-opacity duration-500 ${reproduciendo ? 'opacity-100' : 'opacity-0'}`} />
-      <Encabezado eyebrow="Comercial" titulo={['Míralo en acción.']} />
+      <Encabezado titulo={['EasyLunch en', <Acento key="a">dos minutos.</Acento>]} />
       <div ref={marco} className="relative z-[45] mx-auto mt-10 max-w-6xl md:mt-12">
-        <motion.div style={{ scale: crece ? escala : 1 }} className="landing-brillo relative aspect-video overflow-hidden rounded-3xl bg-black">
+        <motion.div style={{ scale: crece ? escala : 1 }} className="landing-brillo relative aspect-video overflow-hidden rounded-3xl bg-lbg">
           <video
             ref={video}
-            src={cerca ? `${VIDEO}#t=${SEGUNDO_DE_PORTADA}` : undefined}
+            src={cerca ? VIDEO : undefined}
             preload="metadata"
             playsInline
             controls={empezado && !terminado}
@@ -95,14 +95,22 @@ export function Comercial() {
           {falla ? (
             <p role="alert" className="absolute inset-0 grid place-items-center bg-lbg px-6 text-center text-lcream/80">No pudimos cargar el video. Recarga la página para intentarlo de nuevo.</p>
           ) : !empezado ? (
-            <button type="button" onClick={reproducir} className="group absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-t from-black/80 via-black/35 to-black/20 outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-lgold">
-              <span className="grid size-16 place-items-center rounded-full bg-lgold text-lbg shadow-[0_14px_44px_-8px_rgba(224,168,19,0.95)] transition-transform group-hover:scale-110 sm:size-20"><Play className="ml-1 size-7 fill-current sm:size-9" aria-hidden="true" /></span>
-              <span className="rounded-full border border-lgold/60 bg-lbg/80 px-5 py-2 text-sm font-semibold text-lcream backdrop-blur-sm">Ver el comercial · 2 min</span>
+            <button type="button" onClick={reproducir} className="group absolute inset-0 overflow-hidden bg-lbg text-left outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-lgold">
+              <img src={PORTADA} alt="" loading="lazy" width={900} height={600} className="absolute inset-0 size-full object-cover opacity-80 [filter:grayscale(1)_sepia(0.3)_brightness(0.7)] transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+              <span aria-hidden="true" className="absolute inset-0 bg-lgold mix-blend-multiply opacity-40" />
+              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-lbg via-lbg/40 to-transparent" />
+              <span className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-4 sm:inset-x-10 sm:bottom-10">
+                <span className="font-serif-display text-2xl leading-tight text-lcream sm:text-4xl">Así llega la comida<br />a tu equipo.</span>
+                <span className="flex shrink-0 items-center gap-3">
+                  <span className="font-mono-dato hidden text-sm text-lcream/75 sm:inline">Ver el comercial · 2 min</span>
+                  <span className="grid size-14 place-items-center rounded-full bg-lgold text-lbg transition-transform duration-200 ease-out group-hover:scale-105 group-active:scale-95 sm:size-20"><Play className="ml-1 size-6 fill-current sm:size-8" aria-hidden="true" /><span className="sr-only">Ver el comercial, 2 minutos</span></span>
+                </span>
+              </span>
             </button>
           ) : terminado ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-lbg/90 px-5 text-center">
-              <p className="font-heading text-2xl text-lcream sm:text-4xl">¿Lo llevamos a tu empresa?</p>
-              <a href="#contacto" className="inline-flex items-center gap-2 rounded-full bg-lgold px-7 py-3 text-sm font-bold text-lbg transition-colors hover:bg-[#f0bb2c]">Quiero para mi empresa <ArrowRight className="size-4" aria-hidden="true" /></a>
+              <p className="font-serif-display text-3xl text-lcream sm:text-5xl">¿Lo llevamos a <Acento>tu empresa?</Acento></p>
+              <a href="#contacto" className={botonOro}>Quiero para mi empresa <ArrowRight className="size-4" aria-hidden="true" /></a>
               <button type="button" onClick={reproducir} className="inline-flex items-center gap-2 text-sm font-semibold text-lcream/80 transition-colors hover:text-lgold"><RotateCcw className="size-4" aria-hidden="true" /> Ver de nuevo</button>
             </div>
           ) : null}
