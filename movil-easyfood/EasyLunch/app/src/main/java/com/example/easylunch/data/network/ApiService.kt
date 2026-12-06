@@ -36,16 +36,6 @@ interface ApiService {
     @POST("auth/logout")
     suspend fun logout(): Response<MensajeResponse>
 
-    // ---------- Cuentas (públicas) ----------
-    @POST("v1/cuentas/restablecer/solicitar")
-    suspend fun solicitarRestablecer(@Body body: SolicitarRestablecerRequest): Response<SolicitarRestablecerResponse>
-
-    @GET("v1/cuentas/restablecer/{token}")
-    suspend fun validarRestablecer(@Path("token") token: String): Response<ValidarRestablecerResponse>
-
-    @POST("v1/cuentas/restablecer/{token}")
-    suspend fun restablecer(@Path("token") token: String, @Body body: RestablecerRequest): Response<MensajeResponse>
-
     // ---------- Compartidos ----------
     @GET("v1/configuracion/operacion")
     suspend fun getConfiguracion(): Response<ConfiguracionOperacion>
@@ -91,6 +81,9 @@ interface ApiService {
     @POST("v1/cliente/pedidos/{id}/pago")
     suspend fun iniciarPago(@Path("id") id: Int): Response<PagoResponse>
 
+    @POST("v1/cliente/pedidos/{id}/recibido")
+    suspend fun recibidoCliente(@Path("id") id: Int): Response<RecibidoResponse>
+
     @POST("v1/cliente/pedidos/{id}/calificaciones/entrega")
     suspend fun calificarEntregaCliente(@Path("id") id: Int, @Body request: CalificarEntregaRequest): Response<CalificacionResponse>
 
@@ -112,6 +105,9 @@ interface ApiService {
 
     @GET("v1/empleado/elecciones")
     suspend fun getHistorialElecciones(@Query("limite") limite: Int): Response<List<HistorialEleccionDto>>
+
+    @POST("v1/empleado/recibido")
+    suspend fun recibidoEmpleado(@Body body: RecibidoRequest): Response<RecibidoResponse>
 
     @GET("v1/empleado/calificaciones/pendientes")
     suspend fun getPendientesEmpleado(): Response<List<PendienteCalificacionDto>>

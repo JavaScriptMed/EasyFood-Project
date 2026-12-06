@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -24,7 +25,7 @@ import coil.compose.SubcomposeAsyncImage
 enum class VistaPlatillos(val titulo: String) { LISTA("Lista"), CUADRICULA("Cuadrícula"), GRANDE("Grande") }
 
 private const val PREFS = "easylunch_prefs"
-private const val CLAVE_VISTA = "vista_platillos"
+private const val CLAVE_VISTA = "vista_platillos_v2" // v2: Grande pasa a ser la vista inicial
 
 /** La preferencia se guarda en el teléfono (es solo de presentación). */
 @Composable
@@ -32,7 +33,7 @@ fun rememberVistaPlatillos(): MutableState<VistaPlatillos> {
     val context = LocalContext.current
     val estado = remember {
         val guardada = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(CLAVE_VISTA, null)
-        mutableStateOf(VistaPlatillos.entries.firstOrNull { it.name == guardada } ?: VistaPlatillos.LISTA)
+        mutableStateOf(VistaPlatillos.entries.firstOrNull { it.name == guardada } ?: VistaPlatillos.GRANDE)
     }
     LaunchedEffect(estado.value) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(CLAVE_VISTA, estado.value.name).apply()
@@ -47,7 +48,8 @@ fun SelectorVista(vista: VistaPlatillos, onCambio: (VistaPlatillos) -> Unit, mod
             SegmentedButton(
                 selected = v == vista, onClick = { onCambio(v) },
                 shape = SegmentedButtonDefaults.itemShape(i, VistaPlatillos.entries.size),
-                colors = SegmentedButtonDefaults.colors(activeContainerColor = MostazaClaro, activeContentColor = Color.Black),
+                colors = SegmentedButtonDefaults.colors(activeContainerColor = MostazaClaro, activeContentColor = TextoTitulo,
+                    inactiveContainerColor = Superficie, inactiveContentColor = TextoSuave),
                 icon = {
                     Icon(
                         when (v) {
@@ -57,7 +59,7 @@ fun SelectorVista(vista: VistaPlatillos, onCambio: (VistaPlatillos) -> Unit, mod
                         }, contentDescription = null, modifier = Modifier.size(18.dp)
                     )
                 },
-                label = { Text(v.titulo) }
+                label = { TextoPesoAnimado(v.titulo, v == vista) }
             )
         }
     }
@@ -65,7 +67,7 @@ fun SelectorVista(vista: VistaPlatillos, onCambio: (VistaPlatillos) -> Unit, mod
 
 /** Foto del platillo que manda el servidor; si no hay URL, un marcador neutro (no se inventa imagen). */
 @Composable
-fun FotoPlatillo(url: String?, modifier: Modifier = Modifier, redondeo: Int = 12) {
+fun FotoPlatillo(url: String?, modifier: Modifier = Modifier, redondeo: Int = 12, descripcion: String? = null, parallax: (() -> Float)? = null) {
     val forma = RoundedCornerShape(redondeo.dp)
     val marcador: @Composable () -> Unit = {
         Box(Modifier.fillMaxSize().background(MostazaClaro), contentAlignment = Alignment.Center) {
@@ -75,9 +77,13 @@ fun FotoPlatillo(url: String?, modifier: Modifier = Modifier, redondeo: Int = 12
     Box(modifier.clip(forma)) {
         if (url.isNullOrBlank()) marcador()
         else SubcomposeAsyncImage(
-            model = url, contentDescription = null, contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-            loading = { Box(Modifier.fillMaxSize().background(Color(0xFFF0F0F0))) },
+            model = url, contentDescription = descripcion, contentScale = ContentScale.Crop,
+            // Parallax: la foto se desplaza más lento que el scroll (se lee en la fase de dibujo, sin recomponer).
+            modifier = Modifier.fillMaxSize().then(
+                if (parallax == null) Modifier
+                else Modifier.graphicsLayer { translationY = parallax(); scaleX = 1.18f; scaleY = 1.18f }
+            ),
+            loading = { Box(Modifier.fillMaxSize().shimmer(RoundedCornerShape(0.dp))) },
             error = { marcador() }
         )
     }

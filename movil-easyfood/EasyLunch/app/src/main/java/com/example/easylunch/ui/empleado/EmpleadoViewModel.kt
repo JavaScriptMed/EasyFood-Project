@@ -91,6 +91,25 @@ class EmpleadoViewModel : ViewModel() {
         }
     }
 
+    var confirmandoRecibido by mutableStateOf<String?>(null)
+        private set
+    /** Error de "Recibido" con la fecha a la que pertenece. */
+    var errorRecibido by mutableStateOf<Pair<String, String>?>(null)
+        private set
+
+    /** "Recibido" de un día; al confirmar abre la calificación de la entrega (`alConfirmar`). */
+    fun confirmarRecibido(fecha: String, alConfirmar: () -> Unit) {
+        if (confirmandoRecibido != null) return
+        viewModelScope.launch {
+            confirmandoRecibido = fecha; errorRecibido = null
+            when (val r = safeCall { api.recibidoEmpleado(RecibidoRequest(fecha)) }) {
+                is ApiResult.Ok -> { cargarPendientes(silencioso = true); alConfirmar() }
+                is ApiResult.Err -> errorRecibido = fecha to (if (r.error.http == 404) "Esta función aún no está disponible en el servidor." else r.error.mensaje)
+            }
+            confirmandoRecibido = null
+        }
+    }
+
     fun calificarEntrega(req: CalificarEntregaRequest) = calificar { safeCall { api.calificarEntregaEmpleado(req) } }
     fun calificarPlatillo(req: CalificarPlatilloEmpleadoRequest) = calificar { safeCall { api.calificarPlatilloEmpleado(req) } }
 

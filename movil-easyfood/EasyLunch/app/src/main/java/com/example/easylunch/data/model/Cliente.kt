@@ -92,7 +92,9 @@ data class PedidoDto(
     val con_extra: Boolean?,
     val reembolsado_en: String?,
     val monto_reembolsado: Double?,
-    val dias: List<PedidoDiaDto>?
+    val dias: List<PedidoDiaDto>?,
+    /** Cuándo el cliente confirmó que recibió; null = aún no. */
+    val recibido_en: String? = null
 )
 
 data class PlatillosDiaRequest(

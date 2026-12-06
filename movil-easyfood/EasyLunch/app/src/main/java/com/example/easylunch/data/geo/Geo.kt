@@ -13,7 +13,17 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 
 /** Punto geográfico simple (longitud, latitud). */
-data class Coordenada(val lat: Double, val lng: Double)
+data class Coordenada(val lat: Double, val lng: Double) {
+    /** Distancia en línea recta (haversine), en kilómetros. */
+    fun distanciaKm(otra: Coordenada): Double {
+        val r = 6371.0
+        val dLat = Math.toRadians(otra.lat - lat)
+        val dLng = Math.toRadians(otra.lng - lng)
+        val a = Math.sin(dLat / 2).let { it * it } +
+            Math.cos(Math.toRadians(lat)) * Math.cos(Math.toRadians(otra.lat)) * Math.sin(dLng / 2).let { it * it }
+        return 2 * r * Math.asin(Math.sqrt(a))
+    }
+}
 
 /** Zona con sus polígonos; cada polígono es una lista de anillos (el primero es el borde, los demás huecos). */
 data class ZonaGeo(val id: Int, val nombre: String, val poligonos: List<List<List<Coordenada>>>)

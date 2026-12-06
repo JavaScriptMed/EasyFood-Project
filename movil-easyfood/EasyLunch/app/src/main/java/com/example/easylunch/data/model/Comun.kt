@@ -25,3 +25,7 @@ data class CalificacionesMenuSemanal(
 
 /** Respuesta 201 de cualquier calificación. */
 data class CalificacionResponse(val id: Int?, val mensaje: String?)
+
+/** "Recibido": repetirlo devuelve la misma hora. */
+data class RecibidoRequest(val fecha: String)
+data class RecibidoResponse(val recibido_en: String?, val mensaje: String?)
