@@ -1,69 +1,65 @@
 'use client'
 
-import { motion, useReducedMotion } from 'motion/react'
-import { Fragment } from 'react'
-import { ease, Encabezado } from './ui'
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
+import { useRef } from 'react'
+import { Truck } from 'lucide-react'
+import { Acento, Encabezado, Reveal } from './ui'
 
 const pasos = [
-  { n: '1', titulo: 'Elige', texto: 'Cada noche, tu platillo del día siguiente.', imagen: '/pasos/elige.webp', alt: 'Pantalla del menú semanal con los platillos del día, elegidos con el dedo' },
-  { n: '2', titulo: 'Cocinamos', texto: 'Comedores certificados, bajo pedido.', imagen: '/pasos/cocina.webp', alt: 'Cocineros con filete y gorro preparando comida en una cocina industrial' },
-  { n: '3', titulo: 'Recibe', texto: 'En tu empresa o en tu casa.', imagen: '/pasos/entrega.webp', alt: 'Repartidor de EasyLunch entregando la comida en una puerta' },
+  { n: '01', titulo: 'Elige', texto: 'Antes de las 18:00 del día anterior, desde la app o la web.', dato: 'Corte 18:00', imagen: '/pasos/elige.webp', alt: 'Pantalla del menú semanal con los platillos del día, elegidos con el dedo' },
+  { n: '02', titulo: 'Cocinan', texto: 'Comedores certificados preparan solo lo que se pidió.', dato: 'Bajo pedido', imagen: '/pasos/cocina.webp', alt: 'Cocineros con filete y gorro preparando comida en una cocina industrial' },
+  { n: '03', titulo: 'Recibe', texto: 'En tu empresa, de lunes a sábado; en tu casa, el sábado.', dato: 'Lun – Sáb', imagen: '/pasos/entrega.webp', alt: 'Repartidor de EasyLunch entregando la comida en una puerta' },
 ]
 
-function Tarjeta({ paso, i }: { paso: (typeof pasos)[number]; i: number }) {
-  const reducido = useReducedMotion()
+/** Ilustración en duotono: se lleva a la paleta de la marca para que no compita con las fotos de los platillos. */
+function Ilustracion({ src, alt }: { src: string; alt: string }) {
   return (
-    <motion.li
-      initial={reducido ? false : { opacity: 0, y: 56, scale: 0.94 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-      transition={{ duration: 0.85, ease, delay: i * 0.18 }}
-      whileHover={reducido ? undefined : { y: -8 }}
-      className="group/paso landing-brillo relative flex flex-col overflow-hidden rounded-3xl bg-[#111b23]/90 p-3 backdrop-blur-sm md:flex-1"
-      style={{ animationDelay: `${i * 0.7}s` }}
-    >
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-        <img src={paso.imagen} alt={paso.alt} loading="lazy" width={800} height={598} className="size-full object-cover transition-transform duration-[900ms] ease-out group-hover/paso:scale-110" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-b from-transparent to-[#111b23]/60" />
-      </div>
-      <div className="px-3 pb-3 pt-2">
-        <span aria-hidden="true" className="block font-heading text-[5.5rem] leading-[0.95] text-lgold drop-shadow-[0_0_22px_rgba(224,168,19,0.35)] sm:text-[6.5rem]">{paso.n}</span>
-        <h3 className="mt-1 font-heading text-3xl text-lcream">{paso.titulo}</h3>
-        <p className="mt-2 text-base leading-7 text-lcream/80 sm:text-lg">{paso.texto}</p>
-      </div>
-    </motion.li>
-  )
-}
-
-/** Puntos dorados que viajan de un paso al siguiente (en pantallas anchas van en horizontal; en celular, en vertical). */
-function Conector({ i }: { i: number }) {
-  const reducido = useReducedMotion()
-  return (
-    <motion.li
-      aria-hidden="true"
-      initial={reducido ? false : { opacity: 0, scale: 0.6 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-      transition={{ duration: 0.6, ease, delay: 0.5 + i * 0.18 }}
-      className="mx-auto flex h-10 w-2 items-center md:h-auto md:w-12 md:self-center lg:w-16"
-    >
-      <span className="landing-puntos block h-2 w-full md:block" />
-    </motion.li>
+    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-lsurface">
+      <img src={src} alt={alt} loading="lazy" width={800} height={598} className="size-full object-cover opacity-90 [filter:grayscale(1)_sepia(0.35)_contrast(1.05)_brightness(0.92)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-lgold mix-blend-multiply opacity-55" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-lgold/25 rounded-2xl" />
+    </div>
   )
 }
 
 export function ComoFunciona() {
+  const reducido = useReducedMotion()
+  const lista = useRef<HTMLOListElement>(null)
+  // La línea dorada avanza con el scroll y la camioneta la recorre: el único movimiento con autor de la sección.
+  const { scrollYProgress } = useScroll({ target: lista, offset: ['start 0.85', 'end 0.55'] })
+  const avance = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
+  const izquierda = useTransform(avance, (v) => `calc(${v * 100}% - ${v * 2}rem)`)
+
   return (
     <section id="como-funciona" className="relative mx-auto max-w-7xl px-5 py-24 md:py-32 lg:px-8">
-      <Encabezado eyebrow="Cómo funciona" titulo={['Tres pasos.']} />
-      <ol className="mt-12 flex flex-col gap-0 md:mt-16 md:flex-row md:items-stretch md:gap-0">
-        {pasos.map((paso, i) => (
-          <Fragment key={paso.n}>
-            <Tarjeta paso={paso} i={i} />
-            {i < pasos.length - 1 && <Conector i={i} />}
-          </Fragment>
-        ))}
-      </ol>
+      <Encabezado titulo={['Del menú a tu mesa,', <Acento key="a">sin perseguir a nadie.</Acento>]} />
+
+      <div className="relative mt-14 md:mt-20">
+        {/* Riel de la camioneta (solo en pantallas anchas, donde los pasos van en fila). */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-4 hidden h-8 md:block">
+          <div className="absolute inset-x-0 top-1/2 h-px bg-lcream/15" />
+          <motion.div className="absolute left-0 top-1/2 h-px w-full origin-left bg-lgold" style={{ scaleX: reducido ? 1 : avance }} />
+          <motion.span className="absolute top-0 grid size-8 place-items-center rounded-full bg-lgold text-lbg" style={{ left: reducido ? 'calc(100% - 2rem)' : izquierda }}>
+            <Truck className="size-4" />
+          </motion.span>
+        </div>
+
+        <ol ref={lista} className="grid gap-12 md:grid-cols-3 md:gap-8 md:pt-20">
+          {pasos.map((paso, i) => (
+            <li key={paso.n}>
+              <Reveal delay={i * 0.1}>
+                <div className="flex items-baseline justify-between border-t border-lcream/15 pt-4 md:border-t-0 md:pt-0">
+                  <span className="font-mono-dato text-sm text-lgold">{paso.n}</span>
+                  <span className="font-mono-dato text-xs uppercase tracking-[0.14em] text-lcream/55">{paso.dato}</span>
+                </div>
+                <h3 className="mt-3 font-serif-display text-4xl text-lcream">{paso.titulo}</h3>
+                <p className="mt-3 max-w-xs text-base leading-7 text-lcream/75">{paso.texto}</p>
+                <div className="mt-6"><Ilustracion src={paso.imagen} alt={paso.alt} /></div>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   )
 }

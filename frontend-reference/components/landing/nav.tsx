@@ -7,12 +7,12 @@ import { UtensilsCrossed } from 'lucide-react'
 import { Acceso } from './acceso'
 import { Magnetico } from './ui'
 
-const enlaces = [['Cómo funciona', '#como-funciona'], ['Platillos', '#platillos'], ['Para quién', '#para-quien'], ['Contacto', '#contacto']] as const
+const enlaces = [['Cómo funciona', '#como-funciona'], ['Arma tu semana', '#arma-tu-semana'], ['Para quién', '#para-quien'], ['Contacto', '#contacto']] as const
 
 export function Logo({ className = '' }: { className?: string }) {
   return (
     <Link href="/" aria-label="EasyLunch, inicio" className={`flex items-center gap-2.5 ${className}`}>
-      <span className="grid size-10 place-items-center rounded-xl bg-lgold text-lbg shadow-[0_8px_24px_-8px_rgba(224,168,19,0.7)]"><UtensilsCrossed className="size-5" aria-hidden="true" /></span>
+      <span className="grid size-10 place-items-center rounded-xl bg-lgold text-lbg"><UtensilsCrossed className="size-5" aria-hidden="true" /></span>
       <span className="font-heading text-xl text-lcream">Easy<span className="text-lgold">Lunch</span></span>
     </Link>
   )
@@ -37,10 +37,10 @@ export function Nav() {
         </ul>
         <div className="flex items-center gap-1 sm:gap-3">
           <Acceso />
-          <Magnetico className="hidden sm:inline-block"><a href="#contacto" className="inline-flex items-center rounded-full bg-lgold px-5 py-2.5 text-sm font-semibold text-lbg transition-colors hover:bg-[#f0bb2c]">Quiero para mi empresa</a></Magnetico>
+          <Magnetico className="hidden sm:inline-block"><a href="#contacto" className="presionable inline-flex items-center rounded-full bg-lgold px-5 py-2.5 text-sm font-semibold text-lbg hover:bg-lgold-claro">Quiero para mi empresa</a></Magnetico>
         </div>
       </nav>
-      <motion.div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-lgold" style={{ scaleX: reducido ? scrollYProgress : suave }} />
+      <motion.div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px origin-left bg-lgold" style={{ scaleX: reducido ? scrollYProgress : suave }} />
     </header>
   )
 }

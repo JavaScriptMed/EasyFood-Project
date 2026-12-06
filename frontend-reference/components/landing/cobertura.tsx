@@ -18,17 +18,23 @@ const ROTULOS = [
   { nombre: 'Tonalá', x: 384, y: 257, ancho: 92 },
 ]
 
-/** El mapa de las zonas con servicio: una imagen fija (`public/cobertura/mapa-zonas.webp`) con sus nombres encima. */
-function Mapa() {
+const clave = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+
+/** El mapa de la zona metropolitana: una imagen fija con sus nombres encima. Las zonas con servicio van en dorado; las demás, atenuadas. */
+function Mapa({ activas }: { activas: Set<string> }) {
+  const conServicio = ROTULOS.filter((r) => activas.has(clave(r.nombre))).map((r) => r.nombre)
   return (
-    <svg viewBox="0 0 524 394" role="img" aria-label={`Mapa de las zonas con servicio: ${ROTULOS.map((r) => r.nombre).join(', ')}`} className="absolute inset-0 size-full">
+    <svg viewBox="0 0 524 394" role="img" aria-label={conServicio.length ? `Mapa de la zona metropolitana de Guadalajara. Con servicio: ${conServicio.join(', ')}` : 'Mapa de la zona metropolitana de Guadalajara'} className="absolute inset-0 size-full">
       <image href="/cobertura/mapa-zonas.webp" width="524" height="394" />
-      {ROTULOS.map((r) => (
-        <g key={r.nombre} transform={`translate(${r.x} ${r.y})`}>
-          <rect x={-r.ancho / 2} y="-15" width={r.ancho} height="30" rx="15" fill="#0b1218" stroke="rgba(224,168,19,0.75)" strokeWidth="1.2" />
-          <text textAnchor="middle" dominantBaseline="central" fontSize="15" fontWeight="600" fill="#faf8f2">{r.nombre}</text>
-        </g>
-      ))}
+      {ROTULOS.map((r) => {
+        const activa = activas.has(clave(r.nombre))
+        return (
+          <g key={r.nombre} transform={`translate(${r.x} ${r.y})`}>
+            <rect x={-r.ancho / 2} y="-15" width={r.ancho} height="30" rx="15" fill={activa ? '#e0a813' : '#0b1218'} stroke={activa ? '#e0a813' : 'rgba(250,248,242,0.25)'} strokeWidth="1.2" />
+            <text textAnchor="middle" dominantBaseline="central" fontSize="15" fontWeight="600" fill={activa ? '#0e161d' : 'rgba(250,248,242,0.6)'}>{r.nombre}</text>
+          </g>
+        )
+      })}
       <text x="518" y="387" textAnchor="end" fontSize="10" fill="rgba(250,248,242,0.55)">© Mapbox © OpenStreetMap</text>
     </svg>
   )
@@ -38,19 +44,20 @@ function Mapa() {
 export function Cobertura() {
   const zonas = useAsync(listarZonasDisponibles)
   const lista = zonas.data ?? []
-  const nombres = lista.length ? lista.map((z) => bonito(z.nombre)) : zonas.loading ? [] : RESPALDO
+  // Sin repetidos (el servidor puede mandar «Centro» y «centro»).
+  const nombres = [...new Map((lista.length ? lista.map((z) => bonito(z.nombre)) : zonas.loading ? [] : RESPALDO).map((n) => [clave(n), n])).values()]
+  const activas = new Set(nombres.map(clave))
 
   return (
-    <section aria-label="Zonas con servicio" className="landing-brillo flex h-full flex-col overflow-hidden rounded-3xl bg-[#111b23]/90 backdrop-blur-sm">
+    <section aria-label="Zonas con servicio" className="landing-brillo flex h-full flex-col overflow-hidden rounded-3xl bg-lsurface/90 backdrop-blur-sm">
       {/* En pantallas anchas el mapa ocupa el alto que deje el formulario; el fondo es el de la propia imagen. */}
       <div className="relative aspect-[524/394] bg-[#272727] lg:aspect-auto lg:min-h-[15rem] lg:flex-1">
-        <Mapa />
+        <Mapa activas={activas} />
       </div>
       <div className="flex flex-col gap-3 p-6">
-        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-lgold"><MapPin className="size-4" aria-hidden="true" /> Zonas con servicio</p>
-        <h3 className="font-heading text-2xl text-lcream">Guadalajara</h3>
+        <h3 className="flex items-center gap-2 font-serif-display text-3xl text-lcream"><MapPin className="size-5 text-lgold" aria-hidden="true" /> Dónde entregamos</h3>
         {nombres.length > 0 ? (
-          <ul className="flex flex-wrap gap-2">{nombres.map((n) => <li key={n} className="rounded-full border border-lgold/45 bg-lgold/10 px-3 py-1 text-sm font-medium text-lcream">{n}</li>)}</ul>
+          <ul className="flex flex-wrap gap-2">{nombres.map((n) => <li key={n} className="rounded-full bg-lgold px-3 py-1 text-sm font-semibold text-lbg">{n}</li>)}</ul>
         ) : (
           <div aria-hidden="true" className="flex gap-2"><span className="h-7 w-20 animate-pulse rounded-full bg-white/10" /><span className="h-7 w-24 animate-pulse rounded-full bg-white/10" /></div>
         )}
