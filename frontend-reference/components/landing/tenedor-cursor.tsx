@@ -52,7 +52,7 @@ export function TenedorCursor() {
   if (!activo || reducido) return null
   return (
     <motion.div aria-hidden="true" style={{ x: sx, y: sy }} className="pointer-events-none fixed left-0 top-0 z-[90]">
-      <motion.div style={{ rotate: rotar }} animate={{ opacity: visible ? 1 : 0, scale: sobreAccion ? 1.3 : 1 }} transition={{ duration: 0.25 }} className="-ml-4 -mt-1 origin-top">
+      <motion.div style={{ rotate: rotar }} animate={{ opacity: visible ? 1 : 0, scale: sobreAccion ? 1.12 : 1 }} transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }} className="-ml-4 -mt-1 origin-top">
         <svg width="34" height="64" viewBox="0 0 34 64" fill="none" className="drop-shadow-[0_6px_10px_rgba(0,0,0,0.55)]">
           <defs>
             <linearGradient id="tenedor-oro" x1="0" y1="0" x2="1" y2="1">

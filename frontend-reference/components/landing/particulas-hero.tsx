@@ -1,7 +1,7 @@
 'use client'
 
 import { useReducedMotion } from 'motion/react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /* ------------------------------------------------------------------------------------------------ ingredientes flotantes */
 
@@ -186,51 +186,54 @@ export function IngredientesFlotantes() {
 
 /* ------------------------------------------------------------------------------------------------ polvo dorado en canvas */
 
-type Particula = { x: number; y: number; vx: number; vy: number; r: number; a: number; fase: number; vida?: number; chispa?: boolean }
+type Particula = { x: number; y: number; vx: number; vy: number; r: number; a: number; fase: number }
 
 /**
- * Polvo dorado sobre todo el hero: sube lento, se aparta del cursor y brilla al acercarse. El cursor deja una estela de destellos
- * y un clic suelta una ráfaga. Dibuja con sprites precalculados (sin sombras por partícula) y se detiene cuando no se ve.
+ * Polvo dorado tenue sobre el hero: sube lento y se aparta del cursor. Sin estelas ni ráfagas: acompaña, no compite con el titular.
+ * No se monta en celulares ni en pantallas táctiles; con «menos movimiento» se pinta una sola vez, quieto. Se detiene cuando no se ve.
  */
 export function PolvoDorado() {
   const reducido = useReducedMotion()
+  const [activo, setActivo] = useState(false)
   const lienzo = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
+    const consulta = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)')
+    const medir = () => setActivo(consulta.matches)
+    medir()
+    consulta.addEventListener('change', medir)
+    return () => consulta.removeEventListener('change', medir)
+  }, [])
+
+  useEffect(() => {
+    if (!activo) return
     const cv = lienzo.current
     const ctx = cv?.getContext('2d')
     if (!cv || !ctx) return
     let ancho = 0
     let alto = 0
-    let dpr = 1
     let particulas: Particula[] = []
-    const chispas: Particula[] = []
-    const puntero = { x: -9999, y: -9999, visible: false, ultimaChispa: 0 }
+    const puntero = { x: -9999, y: -9999, visible: false }
     let raf = 0
     let dentro = true
     let ultimo = performance.now()
 
-    const sprite = (color: string) => {
-      const s = document.createElement('canvas'); s.width = s.height = 64
-      const c = s.getContext('2d')!
-      const g = c.createRadialGradient(32, 32, 0, 32, 32, 32)
-      g.addColorStop(0, '#ffffff'); g.addColorStop(0.18, color); g.addColorStop(0.5, color.replace(')', ',0.35)').replace('rgb', 'rgba')); g.addColorStop(1, 'rgba(224,168,19,0)')
-      c.fillStyle = g; c.fillRect(0, 0, 64, 64)
-      return s
-    }
-    const dorado = sprite('rgb(255,208,92)')
-    const crema = sprite('rgb(255,238,180)')
+    const s = document.createElement('canvas'); s.width = s.height = 64
+    const c = s.getContext('2d')!
+    const g = c.createRadialGradient(32, 32, 0, 32, 32, 32)
+    g.addColorStop(0, 'rgba(255,236,170,1)'); g.addColorStop(0.2, 'rgba(240,187,44,0.9)'); g.addColorStop(0.55, 'rgba(224,168,19,0.25)'); g.addColorStop(1, 'rgba(224,168,19,0)')
+    c.fillStyle = g; c.fillRect(0, 0, 64, 64)
 
     const crear = () => {
-      const cantidad = Math.round(Math.min(110, Math.max(26, (ancho * alto) / 17000)))
+      const cantidad = Math.round(Math.min(60, Math.max(18, (ancho * alto) / 26000)))
       particulas = Array.from({ length: cantidad }, (_, i) => ({
-        x: azar(i + 1) * ancho, y: azar(i + 77) * alto, vx: (azar(i + 5) - 0.5) * 8, vy: -(6 + azar(i + 11) * 16),
-        r: 1.2 + azar(i + 21) * 2.6, a: 0.35 + azar(i + 31) * 0.6, fase: azar(i + 41) * 6.28,
+        x: azar(i + 1) * ancho, y: azar(i + 77) * alto, vx: (azar(i + 5) - 0.5) * 6, vy: -(4 + azar(i + 11) * 10),
+        r: 0.9 + azar(i + 21) * 1.8, a: 0.25 + azar(i + 31) * 0.45, fase: azar(i + 41) * 6.28,
       }))
     }
     const ajustar = () => {
       const r = cv.getBoundingClientRect()
-      dpr = Math.min(2, window.devicePixelRatio || 1)
+      const dpr = Math.min(2, window.devicePixelRatio || 1)
       ancho = r.width; alto = r.height
       cv.width = Math.round(ancho * dpr); cv.height = Math.round(alto * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -240,36 +243,24 @@ export function PolvoDorado() {
     const observadorTamano = new ResizeObserver(ajustar)
     observadorTamano.observe(cv)
 
-    const alMover = (e: PointerEvent) => {
-      const r = cv.getBoundingClientRect()
-      puntero.x = e.clientX - r.left; puntero.y = e.clientY - r.top
-      puntero.visible = e.pointerType === 'mouse' && puntero.y >= 0 && puntero.y <= r.height
-      const ahora = performance.now()
-      if (puntero.visible && ahora - puntero.ultimaChispa > 28) {
-        puntero.ultimaChispa = ahora
-        chispas.push({ x: puntero.x, y: puntero.y, vx: (Math.random() - 0.5) * 50, vy: (Math.random() - 0.5) * 50 + 12, r: 1.6 + Math.random() * 2.4, a: 1, fase: 0, vida: 0.9, chispa: true })
-        if (chispas.length > 60) chispas.shift()
-      }
-    }
-    const fuera = () => { puntero.visible = false }
-    const rafaga = (e: PointerEvent) => {
-      const r = cv.getBoundingClientRect()
-      const x = e.clientX - r.left
-      const y = e.clientY - r.top
-      if (y < 0 || y > r.height) return
-      for (let i = 0; i < 18; i++) {
-        const ang = (i / 18) * 6.28 + Math.random() * 0.4
-        const v = 90 + Math.random() * 160
-        chispas.push({ x, y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: 1.8 + Math.random() * 2.8, a: 1, fase: 0, vida: 0.9 + Math.random() * 0.5, chispa: true })
-      }
-      if (chispas.length > 90) chispas.splice(0, chispas.length - 90)
-    }
-
-    const pintar = (s: HTMLCanvasElement, x: number, y: number, r: number, a: number) => {
+    const pintar = (x: number, y: number, r: number, a: number) => {
       ctx.globalAlpha = a
       const d = r * 6
       ctx.drawImage(s, x - d / 2, y - d / 2, d, d)
     }
+
+    if (reducido) {
+      ctx.globalCompositeOperation = 'lighter'
+      for (const p of particulas) pintar(p.x, p.y, p.r, p.a * 0.6)
+      return () => observadorTamano.disconnect()
+    }
+
+    const alMover = (e: PointerEvent) => {
+      const r = cv.getBoundingClientRect()
+      puntero.x = e.clientX - r.left; puntero.y = e.clientY - r.top
+      puntero.visible = e.pointerType === 'mouse' && puntero.y >= 0 && puntero.y <= r.height
+    }
+    const fuera = () => { puntero.visible = false }
 
     const frame = (ahora: number) => {
       const dt = Math.min(0.04, (ahora - ultimo) / 1000)
@@ -278,51 +269,37 @@ export function PolvoDorado() {
       ctx.clearRect(0, 0, ancho, alto)
       ctx.globalCompositeOperation = 'lighter'
       for (const p of particulas) {
-        p.x += (p.vx + Math.sin(t * 0.7 + p.fase) * 5) * dt
+        p.x += (p.vx + Math.sin(t * 0.6 + p.fase) * 4) * dt
         p.y += p.vy * dt
         let brillo = 0
         if (puntero.visible) {
           const dx = p.x - puntero.x
           const dy = p.y - puntero.y
           const d = Math.hypot(dx, dy) || 1
-          if (d < 150) {
-            const f = Math.pow(1 - d / 150, 2)
-            p.x += (dx / d) * f * 340 * dt
-            p.y += (dy / d) * f * 340 * dt
+          if (d < 120) {
+            const f = Math.pow(1 - d / 120, 2)
+            p.x += (dx / d) * f * 180 * dt
+            p.y += (dy / d) * f * 180 * dt
             brillo = f
           }
         }
         if (p.y < -10) { p.y = alto + 10; p.x = Math.random() * ancho }
         if (p.x < -10) p.x = ancho + 10
         if (p.x > ancho + 10) p.x = -10
-        const titileo = 0.55 + 0.45 * Math.sin(t * 2 + p.fase)
-        pintar(p.r > 2.4 ? crema : dorado, p.x, p.y, p.r * (1 + brillo * 0.9), Math.min(1, p.a * titileo + brillo * 0.7))
-      }
-      for (let i = chispas.length - 1; i >= 0; i--) {
-        const c = chispas[i]
-        c.vida = (c.vida ?? 0) - dt
-        if (c.vida <= 0) { chispas.splice(i, 1); continue }
-        c.x += c.vx * dt; c.y += c.vy * dt; c.vx *= 0.95; c.vy *= 0.95
-        pintar(crema, c.x, c.y, c.r * (0.6 + c.vida), Math.min(1, c.vida * 1.4))
+        const titileo = 0.6 + 0.4 * Math.sin(t * 1.4 + p.fase)
+        pintar(p.x, p.y, p.r * (1 + brillo * 0.5), Math.min(1, p.a * titileo + brillo * 0.4))
       }
       ctx.globalAlpha = 1
       ctx.globalCompositeOperation = 'source-over'
       if (dentro) raf = requestAnimationFrame(frame)
     }
 
-    if (reducido) {
-      // Sin movimiento: se pinta una sola vez, quieto.
-      ctx.globalCompositeOperation = 'lighter'
-      for (const p of particulas) pintar(dorado, p.x, p.y, p.r, p.a * 0.6)
-      return () => observadorTamano.disconnect()
-    }
     const observador = new IntersectionObserver(([e]) => {
       dentro = e.isIntersecting
       if (dentro) { ultimo = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame) }
     })
     observador.observe(cv)
     window.addEventListener('pointermove', alMover, { passive: true })
-    window.addEventListener('pointerdown', rafaga, { passive: true })
     document.documentElement.addEventListener('pointerleave', fuera)
     raf = requestAnimationFrame(frame)
     return () => {
@@ -330,10 +307,10 @@ export function PolvoDorado() {
       observador.disconnect()
       observadorTamano.disconnect()
       window.removeEventListener('pointermove', alMover)
-      window.removeEventListener('pointerdown', rafaga)
       document.documentElement.removeEventListener('pointerleave', fuera)
     }
-  }, [reducido])
+  }, [activo, reducido])
 
+  if (!activo) return null
   return <canvas ref={lienzo} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
 }

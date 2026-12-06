@@ -8,8 +8,8 @@ export function Camioncito({ className = '' }: { className?: string }) {
     <svg viewBox="0 0 420 240" role="img" aria-label="Camioneta de EasyLunch en camino" className={className}>
       <defs>
         <linearGradient id="carga-cuerpo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f6b04a" />
-          <stop offset="1" stopColor="#e8872a" />
+          <stop offset="0" stopColor="#e0a813" />
+          <stop offset="1" stopColor="#b8860b" />
         </linearGradient>
         <linearGradient id="carga-vidrio" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#9fb0bd" />
@@ -25,11 +25,11 @@ export function Camioncito({ className = '' }: { className?: string }) {
 
       {/* camino */}
       <g>
-        <g className="carga-camino" stroke="#e8c97a" strokeWidth="4" strokeLinecap="round">
+        <g className="carga-camino" stroke="#e0a813" strokeWidth="4" strokeLinecap="round">
           {Array.from({ length: 9 }, (_, i) => <line key={i} x1={i * 60 - 20} y1="206" x2={i * 60 + 12} y2="206" strokeOpacity={0.85} />)}
         </g>
       </g>
-      <line x1="0" y1="196" x2="420" y2="196" stroke="#e8c97a" strokeWidth="2" strokeOpacity="0.5" />
+      <line x1="0" y1="196" x2="420" y2="196" stroke="#e0a813" strokeWidth="2" strokeOpacity="0.5" />
 
       {/* líneas de velocidad */}
       <g stroke="#e0a813" strokeWidth="3" strokeLinecap="round">
@@ -39,7 +39,7 @@ export function Camioncito({ className = '' }: { className?: string }) {
       </g>
 
       {/* polvo y destellos detrás */}
-      <g fill="#c9a24a">
+      <g fill="#e0a813">
         <circle className="carga-polvo" style={{ ['--retraso' as string]: '0s' }} cx="96" cy="184" r="9" fillOpacity="0.55" />
         <circle className="carga-polvo" style={{ ['--retraso' as string]: '0.35s' }} cx="84" cy="188" r="6" fillOpacity="0.5" />
         <circle className="carga-polvo" style={{ ['--retraso' as string]: '0.7s' }} cx="104" cy="190" r="7" fillOpacity="0.45" />
@@ -61,29 +61,29 @@ export function Camioncito({ className = '' }: { className?: string }) {
         <rect x="156" y="62" width="30" height="5" rx="2.5" fill="#b4bac0" />
 
         {/* caja de la camioneta */}
-        <path d="M104 78h196a12 12 0 0 1 12 12v88H92V90a12 12 0 0 1 12-12z" fill="url(#carga-cuerpo)" stroke="#7a4310" strokeWidth="3" strokeLinejoin="round" />
-        <rect x="92" y="150" width="220" height="28" fill="#dd7a1d" />
-        <line x1="92" y1="150" x2="312" y2="150" stroke="#7a4310" strokeWidth="2" strokeOpacity="0.6" />
+        <path d="M104 78h196a12 12 0 0 1 12 12v88H92V90a12 12 0 0 1 12-12z" fill="url(#carga-cuerpo)" stroke="#0e161d" strokeWidth="3" strokeLinejoin="round" />
+        <rect x="92" y="150" width="220" height="28" fill="#8a6406" />
+        <line x1="92" y1="150" x2="312" y2="150" stroke="#0e161d" strokeWidth="2" strokeOpacity="0.6" />
 
         {/* ventana de servicio y toldo */}
-        <rect x="112" y="102" width="106" height="44" rx="6" fill="#262c33" stroke="#7a4310" strokeWidth="2.5" />
+        <rect x="112" y="102" width="106" height="44" rx="6" fill="#262c33" stroke="#0e161d" strokeWidth="2.5" />
         <rect x="124" y="124" width="82" height="22" fill="#d7dbe0" />
         <rect x="124" y="124" width="82" height="4" fill="#aeb4ba" />
-        <path d="M104 84h122l-6 20H110z" fill="#fff5e6" stroke="#7a4310" strokeWidth="2.5" strokeLinejoin="round" />
-        {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${112 + i * 22.4} 84h11.2l-2.6 20h-11.2z`} fill="#e8872a" />)}
+        <path d="M104 84h122l-6 20H110z" fill="#faf8f2" stroke="#0e161d" strokeWidth="2.5" strokeLinejoin="round" />
+        {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${112 + i * 22.4} 84h11.2l-2.6 20h-11.2z`} fill="#0e161d" />)}
 
         {/* insignia con tenedor y cuchara */}
-        <circle cx="262" cy="118" r="26" fill="#e0a813" stroke="#7a4310" strokeWidth="2.5" />
-        <g stroke="#2b2118" strokeWidth="4" strokeLinecap="round" fill="none">
+        <circle cx="262" cy="118" r="26" fill="#0e161d" stroke="#0e161d" strokeWidth="2.5" />
+        <g stroke="#e0a813" strokeWidth="4" strokeLinecap="round" fill="none">
           <path d="M252 106l20 24M272 106l-20 24" />
           <path d="M249 106v6m4-6v6m4-6v6" strokeWidth="2.4" />
         </g>
 
         {/* cabina */}
-        <path d="M312 96h26a18 18 0 0 1 15 8l17 26a16 16 0 0 1 3 9v39h-61z" fill="url(#carga-cuerpo)" stroke="#7a4310" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M322 106h14a10 10 0 0 1 8 4l12 18h-34z" fill="url(#carga-vidrio)" stroke="#7a4310" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M312 96h26a18 18 0 0 1 15 8l17 26a16 16 0 0 1 3 9v39h-61z" fill="url(#carga-cuerpo)" stroke="#0e161d" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M322 106h14a10 10 0 0 1 8 4l12 18h-34z" fill="url(#carga-vidrio)" stroke="#0e161d" strokeWidth="2.5" strokeLinejoin="round" />
         <path d="M326 110l16 0-8 16h-8z" fill="#fff" fillOpacity="0.18" />
-        <rect x="364" y="150" width="14" height="10" rx="3" fill="#ffe08a" stroke="#7a4310" strokeWidth="2" />
+        <rect x="364" y="150" width="14" height="10" rx="3" fill="#ffe08a" stroke="#0e161d" strokeWidth="2" />
         <rect x="366" y="172" width="22" height="9" rx="3.5" fill="#cfd4d9" stroke="#6b7178" strokeWidth="2" />
         <rect x="82" y="172" width="20" height="9" rx="3.5" fill="#cfd4d9" stroke="#6b7178" strokeWidth="2" />
 
@@ -113,17 +113,17 @@ export function ContenidoDeCarga({ progreso }: { progreso?: number }) {
   return (
     <div role="status" aria-live="polite" className="flex w-[min(88vw,26rem)] flex-col items-center">
       <Camioncito className="w-full" />
-      <p className="mt-2 font-heading text-2xl tracking-tight text-lcream">Cargando…</p>
-      <div className="mt-4 h-2.5 w-full max-w-xs overflow-hidden rounded-full border border-lgold/40 bg-white/5" aria-hidden="true">
-        <div className={`h-full rounded-full bg-gradient-to-r from-[#b8860b] via-lgold to-[#ffd45e] shadow-[0_0_14px_rgba(224,168,19,0.7)] transition-[width] duration-200 ease-linear ${progreso === undefined ? 'w-1/3 animate-pulse' : ''}`} style={progreso === undefined ? undefined : { width: `${progreso}%` }} />
+      <p className="font-mono-dato mt-2 text-sm uppercase tracking-[0.2em] text-lcream/75">Saliendo a reparto…</p>
+      <div className="mt-4 h-1 w-full max-w-xs overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+        <div className={`h-full rounded-full bg-lgold transition-[width] duration-200 ease-linear ${progreso === undefined ? 'w-1/3 animate-pulse' : ''}`} style={progreso === undefined ? undefined : { width: `${progreso}%` }} />
       </div>
     </div>
   )
 }
 
 /**
- * Pantalla de carga de todo el sitio: aparece al abrir o recargar una página y se va cuando todo terminó de cargar
- * (se queda un mínimo para que se alcance a ver, y nunca más de 4 segundos). Con «menos movimiento» dura menos y no se anima.
+ * Pantalla de carga de la portada: aparece al abrir o recargar y se va cuando todo terminó de cargar
+ * (se queda un mínimo breve para que se alcance a ver, y nunca más de 2.5 segundos). Con «menos movimiento» dura menos y no se anima.
  */
 export function PantallaDeCarga() {
   const [fase, setFase] = useState<'visible' | 'saliendo' | 'oculta'>('visible')
@@ -131,7 +131,7 @@ export function PantallaDeCarga() {
 
   useEffect(() => {
     const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const minimo = reducido ? 250 : 1100
+    const minimo = reducido ? 200 : 700
     const inicio = performance.now()
     let terminado = false
     const temporizadores: ReturnType<typeof setTimeout>[] = []
@@ -145,14 +145,14 @@ export function PantallaDeCarga() {
         setProgreso(100)
         temporizadores.push(setTimeout(() => {
           setFase('saliendo')
-          temporizadores.push(setTimeout(() => setFase('oculta'), 450))
-        }, 220))
+          temporizadores.push(setTimeout(() => setFase('oculta'), 400))
+        }, 160))
       }, resto))
     }
 
     if (document.readyState === 'complete') terminar()
     else window.addEventListener('load', terminar, { once: true })
-    temporizadores.push(setTimeout(terminar, 4000))
+    temporizadores.push(setTimeout(terminar, 2500))
 
     return () => {
       clearInterval(avance)
@@ -172,7 +172,7 @@ export function PantallaDeCarga() {
   return (
     <>
       <noscript><style>{'#pantalla-de-carga{display:none!important}'}</style></noscript>
-      <div id="pantalla-de-carga" aria-hidden={fase === 'saliendo'} className={`fixed inset-0 z-[200] grid place-items-center bg-lbg transition-opacity duration-500 ${fase === 'saliendo' ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>
+      <div id="pantalla-de-carga" aria-hidden={fase === 'saliendo'} className={`fixed inset-0 z-[200] grid place-items-center bg-lbg transition-opacity duration-[400ms] ${fase === 'saliendo' ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>
         <ContenidoDeCarga progreso={progreso} />
       </div>
     </>

@@ -2,34 +2,36 @@
 
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, MapPin } from 'lucide-react'
-import { Ambiente } from './ambiente'
 import { BowlHero } from './bowl-hero'
+import { CorteEnVivo } from './corte-en-vivo'
 import { PolvoDorado } from './particulas-hero'
-import { ease, LineasMascara, Magnetico } from './ui'
+import { Acento, botonContorno, botonOro, ease, LineasMascara, Magnetico } from './ui'
 
 export function Hero() {
   const reducido = useReducedMotion()
-  const aparece = (delay: number) => (reducido ? {} : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, ease, delay } })
+  const aparece = (delay: number) => (reducido ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, ease, delay } })
 
   return (
     <section id="inicio" className="relative isolate flex min-h-[100svh] items-center overflow-hidden">
-      <Ambiente />
       <PolvoDorado />
-      <a href="#platillos" className="absolute left-5 top-1/2 z-10 hidden -translate-y-1/2 items-center gap-4 text-[11px] font-bold uppercase tracking-[0.3em] text-lgold/70 transition-colors hover:text-lgold xl:flex [writing-mode:vertical-rl] rotate-180"><span aria-hidden="true" className="h-14 w-px bg-lgold/60" />Explora el menú</a>
-      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 px-5 pb-16 pt-32 lg:grid-cols-[1fr_1fr] lg:gap-6 lg:px-8 lg:pb-24">
+      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pb-16 pt-28 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8 lg:px-8 lg:pb-24 lg:pt-32">
         <div>
-          <h1 className="font-heading text-[2.6rem] leading-[1.02] text-lcream sm:text-6xl lg:text-7xl xl:text-[5.5rem]">
-            <LineasMascara alMontar delay={0.15} lineas={['Tu comida', 'de la semana,', <span key="r" className="text-lgold">resuelta.</span>]} />
+          <h1 className="font-serif-display text-[3.1rem] leading-[0.98] text-lcream sm:text-7xl lg:text-[5.4rem] xl:text-[6.2rem]">
+            <LineasMascara alMontar delay={0.1} lineas={['Tu comida', 'de la semana,', <Acento key="r">resuelta.</Acento>]} />
           </h1>
-          <motion.p {...aparece(0.65)} className="mt-6 max-w-lg text-lg leading-8 text-lcream/80 sm:text-xl sm:leading-9">Comedores certificados cocinan; nosotros la llevamos a tu empresa o a tu casa.</motion.p>
-          <motion.div {...aparece(0.8)} className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-            <Magnetico className="block w-full sm:inline-block sm:w-auto"><a href="#contacto" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-lgold px-8 py-4 text-base font-semibold text-lbg shadow-[0_14px_40px_-12px_rgba(224,168,19,0.8)] transition-colors hover:bg-[#f0bb2c] sm:w-auto">Quiero para mi empresa <ArrowRight className="size-4" aria-hidden="true" /></a></Magnetico>
-            <Magnetico className="block w-full sm:inline-block sm:w-auto"><a href="#como-funciona" className="inline-flex w-full items-center justify-center rounded-full border border-lcream/35 px-8 py-4 text-base font-semibold text-lcream transition-colors hover:border-lgold hover:text-lgold sm:w-auto">Ver cómo funciona</a></Magnetico>
+          {/* El párrafo aparece sin desvanecerse: es el texto más grande de la vista en celular y no debe retrasar el pintado. */}
+          <p className="mt-7 max-w-lg text-lg leading-8 text-lcream/80 sm:text-xl sm:leading-9">Comedores certificados cocinan; nosotros la llevamos a tu empresa o a tu casa.</p>
+          <motion.div {...aparece(0.45)} className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <Magnetico className="block w-full sm:inline-block sm:w-auto"><a href="#contacto" className={`${botonOro} w-full sm:w-auto`}>Quiero para mi empresa <ArrowRight className="size-4" aria-hidden="true" /></a></Magnetico>
+            <a href="#arma-tu-semana" className={`${botonContorno} w-full sm:w-auto`}>Arma tu semana</a>
           </motion.div>
-          <motion.p {...aparece(0.95)} className="mt-8 flex items-center gap-2 text-sm text-lcream/70"><MapPin className="size-4 text-lgold" aria-hidden="true" /> Guadalajara · Comida preparada con NOM-251</motion.p>
+          <motion.div {...aparece(0.6)} className="mt-10 flex flex-col items-start gap-4">
+            <CorteEnVivo />
+            <p className="flex items-center gap-2 text-sm text-lcream/65"><MapPin className="size-4 text-lgold" aria-hidden="true" /> Guadalajara · Lunes a sábado</p>
+          </motion.div>
         </div>
 
-        <motion.div {...(reducido ? {} : { initial: { opacity: 0, scale: 0.92 }, animate: { opacity: 1, scale: 1 }, transition: { duration: 1.1, ease, delay: 0.4 } })}>
+        <motion.div {...(reducido ? {} : { initial: { opacity: 0, scale: 0.96 }, animate: { opacity: 1, scale: 1 }, transition: { duration: 0.9, ease, delay: 0.2 } })}>
           <BowlHero />
         </motion.div>
       </div>
