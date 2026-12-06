@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { PantallaDeCarga } from '@/components/pantalla-de-carga'
 import { ArmaTuSemana } from '@/components/landing/arma-tu-semana'
 import { Cierre } from '@/components/landing/cierre'
-import { Comercial } from '@/components/landing/comercial'
 import { ComoFunciona } from '@/components/landing/como-funciona'
 import { Contacto } from '@/components/landing/contacto'
 import { Hero } from '@/components/landing/hero'
@@ -32,7 +31,6 @@ export default function Inicio() {
           <ComoFunciona />
           <ArmaTuSemana />
           <Platillos />
-          <Comercial />
           <ParaQuien />
           <Contacto />
           <Cierre />
