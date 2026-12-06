@@ -13,6 +13,7 @@ import { useAsync } from '@/lib/use-async'
 import { MES_ACTUAL } from '@/lib/config'
 import { etiquetaMes, formatDate, formatMXN } from '@/lib/format'
 import { formatCountdown, secondsUntilHour, useCountUp, useNow } from '@/lib/live'
+import { siguienteCorte } from '@/components/landing/corte-en-vivo'
 
 export default function EmpresaInicio() {
   const { empresa, empleados, horaCorte } = useEmpresa()
@@ -31,6 +32,9 @@ export default function EmpresaInicio() {
 
   const seconds = now ? secondsUntilHour(now, Number(horaCorte.slice(0, 2)), Number(horaCorte.slice(3, 5))) : null
   const urgent = seconds !== null && seconds < 3600
+  // El domingo no hay servicio: el sábado (o el viernes después del corte) lo siguiente es el lunes, no «mañana».
+  const proxima = now ? siguienteCorte(now.getTime()) : null
+  const cuando = !proxima || proxima.esManana ? 'de mañana' : `del ${proxima.dia}`
 
   return (
     <div>
@@ -46,7 +50,7 @@ export default function EmpresaInicio() {
       </div>
 
       <section className="grid gap-4 md:grid-cols-3">
-        <Counter icon={UtensilsCrossed} label="Platillos de mañana" value={String(dishes)} helper="Se entregan en tu empresa" />
+        <Counter icon={UtensilsCrossed} label={`Platillos ${cuando}`} value={String(dishes)} helper="Se entregan en tu empresa" />
         <Counter icon={UserCheck} label="Empleados que ya eligieron" value={`${picked} / ${active}`} helper={active - chosen > 0 ? `Faltan ${active - chosen} por elegir antes del corte` : 'Todos eligieron'} />
         <Counter icon={ShoppingBasket} label="Consumo del mes" value={`${month} / ${contrato.compra_minima_mensual}`} helper={`${etiquetaMes(MES_ACTUAL)} · mínimo contratado`}>
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={minimumPercent} aria-valuemin={0} aria-valuemax={100} aria-label="Consumo contra el mínimo">
@@ -71,13 +75,14 @@ export default function EmpresaInicio() {
               <Fact icon={Percent} label="Subsidio de la empresa" value={`${contrato.porcentaje_subsidio}% del platillo`} />
             </dl>
             <div className="mt-5 rounded-xl bg-muted/60 p-4 text-sm">
-              <p>Precio por platillo <strong>{formatMXN(contrato.precio_por_platillo)}</strong>: la empresa cubre <strong>{formatMXN((contrato.precio_por_platillo * contrato.porcentaje_subsidio) / 100)}</strong> y a cada empleado le corresponden <strong>{formatMXN(contrato.precio_por_platillo - (contrato.precio_por_platillo * contrato.porcentaje_subsidio) / 100)}</strong>.</p>
+              {/* Los montos no se calculan aquí: el reparto exacto lo da el servidor en cada factura y en el portal del empleado. */}
+              <p>Precio por platillo <strong>{formatMXN(contrato.precio_por_platillo)}</strong>. La empresa cubre el <strong>{contrato.porcentaje_subsidio} %</strong> y el resto le corresponde a cada empleado; el monto exacto aparece en cada factura.</p>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>Entrega de mañana</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Entrega {cuando}</CardTitle></CardHeader>
           <CardContent>
             <div className="flex items-start gap-3">
               <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary"><Timer className="size-5" /></div>
@@ -87,7 +92,7 @@ export default function EmpresaInicio() {
                 <p className="mt-1 text-sm">{empresa.direccion_entrega}</p>
               </div>
             </div>
-            <Link href="/empresas/pedidos" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">Ver pedidos de mañana <ArrowRight className="size-4" /></Link>
+            <Link href="/empresas/pedidos" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">Ver pedidos {cuando} <ArrowRight className="size-4" /></Link>
           </CardContent>
         </Card>
       </section>

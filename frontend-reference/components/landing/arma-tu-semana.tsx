@@ -181,7 +181,7 @@ export function ArmaTuSemana() {
                   <dt className="text-lbg/65">{modo === 'empresa' ? 'Entrega' : 'Entrega única'}</dt>
                   <dd className="font-mono-dato text-right text-lbg">{modo === 'empresa' ? 'En tu empresa' : 'Sábado'}</dd>
                   <dt className="text-lbg/65">Corte</dt>
-                  <dd className="font-mono-dato text-right text-lbg">18:00 día anterior</dd>
+                  <dd className="font-mono-dato text-right text-lbg">{modo === 'empresa' ? '18:00 día anterior' : 'Viernes 18:00'}</dd>
                 </dl>
               </div>
               {lista && (

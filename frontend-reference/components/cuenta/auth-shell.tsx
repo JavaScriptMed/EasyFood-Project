@@ -27,6 +27,20 @@ function MarcaConMigaja({ migaja }: { migaja: string }) {
   )
 }
 
+/** La comanda del portal: tres reglas que importan ahí, en formato de ticket de cocina. */
+function Comanda({ filas, className = '' }: { filas: string[][]; className?: string }) {
+  return (
+    <dl className={`comanda grid max-w-sm grid-cols-[auto_1fr] gap-x-6 gap-y-2 px-6 py-7 text-sm ${className}`}>
+      {filas.map(([clave, valor]) => (
+        <div key={clave} className="contents">
+          <dt className="font-mono-dato text-xs uppercase tracking-[0.12em] text-lbg/60">{clave}</dt>
+          <dd className="font-mono-dato text-right text-lbg">{valor}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 /** Pantalla dividida de las cuentas: la marca a la izquierda (en pantallas anchas) y el formulario a la derecha. */
 export function AuthShell({ portal, eyebrow, titulo, descripcion, volverAlInicio, children }: { portal: Portal; eyebrow: string; titulo: string; descripcion?: string; volverAlInicio?: boolean; children: ReactNode }) {
   const texto = marca[portal]
@@ -38,14 +52,7 @@ export function AuthShell({ portal, eyebrow, titulo, descripcion, volverAlInicio
         <div className="max-w-xl">
           <p className="font-serif-display text-5xl leading-[1.02] text-lcream xl:text-6xl">{texto.titulo} <em className="italic text-lgold">{texto.acento}</em></p>
           <p className="mt-6 max-w-md text-lg leading-8 text-lcream/75">{texto.texto}</p>
-          <dl className="comanda mt-10 grid max-w-sm grid-cols-[auto_1fr] gap-x-6 gap-y-2 px-6 py-7 text-sm">
-            {texto.comanda.map(([clave, valor]) => (
-              <div key={clave} className="contents">
-                <dt className="font-mono-dato text-xs uppercase tracking-[0.12em] text-lbg/60">{clave}</dt>
-                <dd className="font-mono-dato text-right text-lbg">{valor}</dd>
-              </div>
-            ))}
-          </dl>
+          <Comanda filas={texto.comanda} className="mt-10" />
         </div>
         <p className="font-mono-dato text-xs text-lcream/55">© 2026 EasyLunch · Guadalajara</p>
       </section>
@@ -59,6 +66,8 @@ export function AuthShell({ portal, eyebrow, titulo, descripcion, volverAlInicio
             {descripcion && <p className="mt-3 text-base leading-7 text-lcream/70">{descripcion}</p>}
           </div>
           {children}
+          {/* Sin el panel de la marca (pantallas angostas), la comanda baja aquí para no perderse. */}
+          <Comanda filas={texto.comanda} className="mt-10 lg:hidden" />
           <p className="mt-10 flex items-start gap-3 border-t border-white/10 pt-6 text-sm leading-6 text-lcream/70"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-lgold" aria-hidden="true" />{texto.aviso}</p>
         </div>
       </section>
