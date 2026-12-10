@@ -27,8 +27,37 @@ function loginMock(portal: Portal, correo: string): ResultadoLogin {
     : portal === 'empresas' ? (/empresa|rrhh/.test(c) ? 'empresa' : null)
     : /empleado/.test(c) ? 'empleado' : null
   if (!rol) return { estado: 'credenciales', mensaje: 'No pudimos validar tus datos. Revisa tu correo y contraseña.' }
-  iniciarSesion(rol)
+  iniciarSesion(rol, {})
   return { estado: 'ok', rol, destino: PORTALES[portal].inicio }
+}
+
+/** Rol con el que entra cada portal en la demo pública. */
+const ROL_DEMO: Record<Portal, Rol> = { admin: 'administrador', empresas: 'empresa', comedores: 'comedor', empleados: 'empleado' }
+
+/**
+ * Demo pública: entra a un portal con un clic, sin contraseña. Con el backend real pide un token de solo lectura
+ * (POST /api/v1/demo/entrar); en la maqueta solo abre la sesión del rol.
+ */
+export async function entrarADemo(portal: Portal): Promise<ResultadoLogin> {
+  if (USAR_MOCK) {
+    await new Promise((r) => setTimeout(r, 300))
+    iniciarSesion(ROL_DEMO[portal], { demo: true })
+    return { estado: 'ok', rol: ROL_DEMO[portal], destino: PORTALES[portal].inicio }
+  }
+  try {
+    const { token, user } = await post<RespuestaLogin>('/api/v1/demo/entrar', { portal }, { publico: true })
+    const rol = ROLES[user.role]
+    if (!rol || !PORTALES[portal].roles.includes(rol)) return { estado: 'error', mensaje: 'La demo no está disponible en este momento.' }
+    iniciarSesion(rol, { token, usuario: { id: String(user.id), nombre: user.name, correo: user.email }, demo: true })
+    return { estado: 'ok', rol, destino: PORTALES[portal].inicio }
+  } catch (e) {
+    if (e instanceof ErrorApi) {
+      if (e.estado === 404 || e.estado === 503) return { estado: 'error', mensaje: 'La demo no está disponible en este momento.' }
+      if (e.estado === 0) return { estado: 'conexion', mensaje: e.message }
+      return { estado: 'error', mensaje: e.message }
+    }
+    return { estado: 'error', mensaje: 'No pudimos abrir la demo. Intenta de nuevo.' }
+  }
 }
 
 export async function iniciarSesionEnPortal(portal: Portal, correo: string, contrasena: string): Promise<ResultadoLogin> {
@@ -44,7 +73,7 @@ export async function iniciarSesionEnPortal(portal: Portal, correo: string, cont
       void fetch(`${API_URL}/api/auth/logout`, { method: 'POST', headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } }).catch(() => {})
       return { estado: 'otro_portal', mensaje: `Esta cuenta no pertenece al ${PORTALES[portal].nombre.toLowerCase()}. Entra por el portal que le corresponde.` }
     }
-    iniciarSesion(rol, { token, usuario: { id: String(user.id), nombre: user.name, correo: user.email } })
+    iniciarSesion(rol, { token, usuario: { id: String(user.id), nombre: user.name, correo: user.email }, demo: false })
     return { estado: 'ok', rol, destino: PORTALES[portal].inicio }
   } catch (e) {
     if (e instanceof ErrorApi) {

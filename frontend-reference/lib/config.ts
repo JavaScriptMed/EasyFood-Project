@@ -1,13 +1,19 @@
 // Configuración del front y constantes de la maqueta.
 //
-// Modo real (por defecto): el front habla con el backend en NEXT_PUBLIC_API_URL y las fechas salen del reloj.
-// Modo maqueta: NEXT_PUBLIC_USAR_MOCK=true usa /lib/api-mock.ts y /lib/mock-data.ts, sin backend (útil para diseñar).
+// Modo demo (por defecto): el front usa /lib/api-mock.ts y /lib/mock-data.ts, sin backend, con fechas fijas. Es lo que se publica en el portafolio.
+// Modo real: NEXT_PUBLIC_USAR_MOCK=false hace que el front hable con el backend en NEXT_PUBLIC_API_URL y las fechas salgan del reloj.
 
 /** Backend de EasyLunch (Laravel). Sin barra final. */
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
 
-/** true = pantallas con datos de ejemplo y sin backend. */
-export const USAR_MOCK = process.env.NEXT_PUBLIC_USAR_MOCK === 'true'
+/** true (por defecto) = demo con datos de ejemplo y sin backend. Solo `NEXT_PUBLIC_USAR_MOCK=false` activa el backend real. */
+export const USAR_MOCK = process.env.NEXT_PUBLIC_USAR_MOCK !== 'false'
+
+/**
+ * Botones «Probar como…» de la demo pública. En la maqueta siempre están; con el backend real solo si
+ * NEXT_PUBLIC_DEMO_PUBLICA=true (y el backend tiene DEMO_PUBLICA=true): entran en solo lectura, sin contraseña.
+ */
+export const DEMO_PUBLICA = USAR_MOCK || process.env.NEXT_PUBLIC_DEMO_PUBLICA === 'true'
 
 const dosDigitos = (n: number) => String(n).padStart(2, '0')
 const aIso = (d: Date) => `${d.getFullYear()}-${dosDigitos(d.getMonth() + 1)}-${dosDigitos(d.getDate())}`

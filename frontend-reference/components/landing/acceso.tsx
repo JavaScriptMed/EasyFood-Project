@@ -16,7 +16,7 @@ export function Acceso() {
   return (
     <Menu.Root modal={false}>
       <Menu.Trigger className="group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-lgold/70 px-3 py-1.5 text-sm font-semibold text-lcream outline-none transition-colors hover:bg-lgold/15 hover:text-lgold focus-visible:ring-2 focus-visible:ring-lgold data-[popup-open]:bg-lgold data-[popup-open]:text-lbg sm:px-4 sm:py-2">
-        {/* En celular angosto no cabe el texto completo junto al logo y «Juego». */}
+        {/* En celular angosto no cabe el texto completo junto al logo. */}
         <span className="min-[440px]:hidden">Entrar</span>
         <span className="hidden min-[440px]:inline">Iniciar sesión</span>
         <ChevronDown className="hidden size-4 shrink-0 transition-transform min-[440px]:block group-data-[popup-open]:rotate-180" aria-hidden="true" />

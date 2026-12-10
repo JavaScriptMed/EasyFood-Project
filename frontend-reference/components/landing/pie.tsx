@@ -28,7 +28,6 @@ export function Pie() {
           <ul className="mt-4 flex flex-col gap-3 text-sm font-medium text-lcream/80">
             <li><a href="#arma-tu-semana" className="transition-colors hover:text-lgold">Arma tu semana</a></li>
             <li><a href="#contacto" className="transition-colors hover:text-lgold">Contacto</a></li>
-            <li><Link href="/juego" className="transition-colors hover:text-lgold">Juego</Link></li>
           </ul>
         </nav>
       </div>
