@@ -5,6 +5,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use App\Exceptions\ReglaDeNegocioException;
 use App\Http\Middleware\CheckRole;
+use App\Http\Middleware\ProtegerCuentasDeDemo;
+use App\Http\Middleware\SoloLecturaEnDemo;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -30,6 +32,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => CheckRole::class,
         ]);
+        // Los tokens de la demo pública solo pueden consultar, y las cuentas de ejemplo no cambian su perfil (ver cada middleware).
+        $middleware->api(append: [SoloLecturaEnDemo::class, ProtegerCuentasDeDemo::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // Respuestas de error de la API v1 en español y con la misma forma: { mensaje, codigo?, errores? }.

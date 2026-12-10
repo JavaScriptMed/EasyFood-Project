@@ -15,7 +15,8 @@ const INACTIVIDAD_MS = 30 * 60_000
 export type EstadoSesion = { estado: 'ninguna' } | { estado: 'expirada'; rol: Rol } | { estado: 'activa'; rol: Rol }
 
 export type UsuarioSesion = { id: string; nombre: string; correo: string }
-type SesionGuardada = { rol: Rol; expira: number; token?: string; usuario?: UsuarioSesion }
+/** `demo`: la sesión es de la demo pública (solo lectura). */
+type SesionGuardada = { rol: Rol; expira: number; token?: string; usuario?: UsuarioSesion; demo?: boolean }
 
 function leerCrudo(): SesionGuardada | null {
   try {
@@ -27,10 +28,18 @@ function leerCrudo(): SesionGuardada | null {
 }
 
 /** Guarda la sesión. En modo real recibe el token y los datos de quien entró; en la maqueta solo el rol. */
-export function iniciarSesion(rol: Rol, datos?: { token: string; usuario: UsuarioSesion }) {
+export function iniciarSesion(rol: Rol, datos?: { token?: string; usuario?: UsuarioSesion; demo?: boolean }) {
   const previa = leerCrudo()
-  const sesion: SesionGuardada = { rol, expira: Date.now() + INACTIVIDAD_MS, token: datos?.token ?? previa?.token, usuario: datos?.usuario ?? previa?.usuario }
+  // Un login nuevo (con datos) reemplaza la sesión anterior; renovarla (sin datos) conserva lo que había.
+  const sesion: SesionGuardada = datos
+    ? { rol, expira: Date.now() + INACTIVIDAD_MS, token: datos.token, usuario: datos.usuario, demo: datos.demo }
+    : { rol, expira: Date.now() + INACTIVIDAD_MS, token: previa?.token, usuario: previa?.usuario, demo: previa?.demo }
   try { window.sessionStorage.setItem(CLAVE, JSON.stringify(sesion)) } catch {}
+}
+
+/** ¿La sesión actual es de la demo pública? */
+export function esSesionDemo(): boolean {
+  return leerCrudo()?.demo === true
 }
 
 /** Token Bearer de la sesión actual (null si no hay o es la maqueta). */

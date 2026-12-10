@@ -9,6 +9,12 @@ export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:800
 /** true (por defecto) = demo con datos de ejemplo y sin backend. Solo `NEXT_PUBLIC_USAR_MOCK=false` activa el backend real. */
 export const USAR_MOCK = process.env.NEXT_PUBLIC_USAR_MOCK !== 'false'
 
+/**
+ * Botones «Probar como…» de la demo pública. En la maqueta siempre están; con el backend real solo si
+ * NEXT_PUBLIC_DEMO_PUBLICA=true (y el backend tiene DEMO_PUBLICA=true): entran en solo lectura, sin contraseña.
+ */
+export const DEMO_PUBLICA = USAR_MOCK || process.env.NEXT_PUBLIC_DEMO_PUBLICA === 'true'
+
 const dosDigitos = (n: number) => String(n).padStart(2, '0')
 const aIso = (d: Date) => `${d.getFullYear()}-${dosDigitos(d.getMonth() + 1)}-${dosDigitos(d.getDate())}`
 /** Los últimos `n` meses (AAAA-MM), del actual hacia atrás. */
