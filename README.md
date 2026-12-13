@@ -1,108 +1,157 @@
-# EasyLunch — Plataforma Integral de Alimentación Programada (B2B + B2C)
+<div align="center">
 
-![Laravel 13](https://img.shields.io/badge/Laravel-13.x-FF2D20?logo=laravel&logoColor=white)
-![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)
-![PostgreSQL 17 + PostGIS](https://img.shields.io/badge/PostgreSQL_17-PostGIS_3.5-336791?logo=postgresql&logoColor=white)
-![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=next.js&logoColor=white)
-![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
-![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack_Compose-7F52FF?logo=kotlin&logoColor=white)
-![Stripe](https://img.shields.io/badge/Stripe-Payments_%26_Webhooks-635BFF?logo=stripe&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-DigitalOcean-2496ED?logo=docker&logoColor=white)
+# 🍱 EasyLunch
 
-Plataforma multi-portal y móvil para la gestión integral de **comedores corporativos (B2B)** y **paquetes alimenticios individuales (B2C)**. Conecta a **empresas** (que subsidian parcial o totalmente la comida de sus colaboradores), **comedores proveedores** que elaboran los platillos, **clientes individuales** y **repartidores** con rutas geolocalizadas en tiempo real.
+### Plataforma Integral de Alimentación Programada Corporativa (B2B) e Individual (B2C)
+
+*Conectando empresas, comedores proveedores, clientes individuales y repartidores con cortes automáticos, logística geoespacial en PostGIS y pagos idempotentes con Stripe.*
+
+<p>
+  <img src="https://img.shields.io/badge/Laravel_13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 13" />
+  <img src="https://img.shields.io/badge/PHP_8.3-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.3" />
+  <img src="https://img.shields.io/badge/PostgreSQL_17_+_PostGIS-336791?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL 17 + PostGIS" />
+  <img src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 19" />
+  <img src="https://img.shields.io/badge/Kotlin_Compose-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin Jetpack Compose" />
+  <img src="https://img.shields.io/badge/Stripe-635BFF?style=for-the-badge&logo=stripe&logoColor=white" alt="Stripe" />
+  <img src="https://img.shields.io/badge/Mapbox-000000?style=for-the-badge&logo=mapbox&logoColor=white" alt="Mapbox" />
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+</p>
+
+<p>
+  <a href="#-arquitectura-visual-del-sistema-modelo-c4"><strong>Arquitectura C4</strong></a> ·
+  <a href="#-atlas-completo-de-diagramas-8-vistas-uml--c4--erd"><strong>8 Vistas UML & ERD</strong></a> ·
+  <a href="#-portales-y-roles-del-ecosistema"><strong>7 Roles y Portales</strong></a> ·
+  <a href="#-flujos-críticos-del-negocio"><strong>Flujos de Secuencia</strong></a> ·
+  <a href="#-inicio-rápido-con-docker"><strong>Inicio Rápido</strong></a>
+</p>
+
+</div>
 
 ---
 
-## Estructura del Monorepo
+## 🎯 ¿Qué es y qué resuelve EasyLunch?
 
-| Directorio | Componente | Tecnologías Principales |
+**EasyLunch** automatiza de extremo a extremo la operación diaria de alimentación programada en dos frentes sincronizados:
+
+* **🏢 Canal Corporativo (B2B):** Las empresas firman contratos con porcentaje de subsidio y compra mínima garantizada; sus empleados eligen su menú diario antes del corte (`18:00`) y a fin de mes RR. HH. recibe su facturación consolidada con precios y subsidios congelados.
+* **🛍️ Canal Individual (B2C):** Clientes particulares contratan paquetes de **1, 2 o 6 días** desde la app Android en **Kotlin**, validan su domicilio dentro de polígonos **PostGIS** y pagan con tarjeta mediante **Stripe**.
+* **🍳 Producción y Última Milla:** Un **corte diario automático** cierra elecciones, genera órdenes exactas para cada **comedor proveedor** y calcula rutas óptimas por zona y capacidad vehicular para que los **repartidores** entreguen con **fotografía de evidencia**.
+
+---
+
+## 📦 Estructura del Monorepo
+
+| Módulo | Rol en el Ecosistema | Stack y Documentación Específica |
 | :--- | :--- | :--- |
-| [`easyfood/`](./easyfood/) | **Backend & API REST v1** | Laravel 13, PHP 8.3, Sanctum, PostgreSQL 17 + PostGIS 3.5, Scheduler, Queue Worker, Stripe, Docker Compose. Ver [`easyfood/README.md`](./easyfood/README.md) y [`easyfood/DESPLIEGUE.md`](./easyfood/DESPLIEGUE.md). |
-| [`frontend-reference/`](./frontend-reference/) | **Portales Web (4 Portales + Landing)** | Next.js 16, React 19, Tailwind CSS v4, Mapbox GL, modo interactivo *«Probar como…»* por rol, desplegado en Vercel. |
-| [`movil-easyfood/`](./movil-easyfood/) | **Aplicación Móvil Android** | Kotlin, Jetpack Compose, Retrofit, Stripe Android SDK, Mapbox y captura de evidencia fotográfica para Cliente, Empleado y Repartidor. |
-| [`docs/diagramas/`](./docs/diagramas/) | **Documentación Visual de Ingeniería** | Las **8 vistas arquitectónicas y UML** completas en Mermaid nativo para GitHub. |
+| 📂 [`easyfood/`](./easyfood/) | **Backend & API REST v1** | Laravel 13, PHP 8.3, Sanctum, PostgreSQL 17 + PostGIS 3.5, Scheduler, Queue Worker, Stripe. Ver [`easyfood/README.md`](./easyfood/README.md) y [`easyfood/DESPLIEGUE.md`](./easyfood/DESPLIEGUE.md). |
+| 🌐 [`frontend-reference/`](./frontend-reference/) | **Landing + 4 Portales Web (PWA)** | Next.js 16, React 19, Tailwind CSS v4, Mapbox GL, modo interactivo *«Probar como…»* por rol, desplegado en **Vercel**. |
+| 📱 [`movil-easyfood/`](./movil-easyfood/) | **App Móvil Nativa Android** | Kotlin, Jetpack Compose, Retrofit, Stripe Android SDK, Mapbox y cámara de evidencia para Cliente, Empleado y Repartidor. |
+| 📐 [`docs/diagramas/`](./docs/diagramas/) | **Atlas de Ingeniería (8 Vistas)** | Documentación visual completa en Mermaid nativo: C4 (4 niveles), Casos de Uso, Clases, Secuencia, Actividades, Estados, ERD y DFD. |
 
 ---
 
-## Documentación Visual Completa (`docs/diagramas/`)
-
-| # | Documento | Qué explica | Estándar / Vista |
-| :--- | :--- | :--- | :--- |
-| **01** | [`01-c4-arquitectura.md`](./docs/diagramas/01-c4-arquitectura.md) | Contexto, Contenedores, Componentes internos de Laravel y Despliegue en DigitalOcean + Vercel | **Modelo C4 (Niveles 1–4)** |
-| **02** | [`02-casos-de-uso.md`](./docs/diagramas/02-casos-de-uso.md) | Portales, prefijos de API y casos de uso de los 7 roles + tareas automáticas del Scheduler | **UML Casos de Uso** |
-| **03** | [`03-clases.md`](./docs/diagramas/03-clases.md) | Modelos de dominio y capa de servicios (`app/Services`, `PasarelaDePagos`, `Bitacora`) | **UML Clases** |
-| **04** | [`04-secuencia.md`](./docs/diagramas/04-secuencia.md) | 8 secuencias: Login, Elección, Stripe idempotente, Corte 18:00, Reparto, Facturas, Reembolsos e Invitaciones | **UML Secuencia** |
-| **05** | [`05-actividades.md`](./docs/diagramas/05-actividades.md) | Ciclo diario corporativo, pedido sabatino individual, revisión editorial de platillos y cierre mensual | **UML Actividades** |
-| **06** | [`06-estados.md`](./docs/diagramas/06-estados.md) | Máquinas de estado respaldadas por restricciones `CHECK` en PostgreSQL | **UML Estados** |
-| **07** | [`07-modelo-entidad-relacion.md`](./docs/diagramas/07-modelo-entidad-relacion.md) | Esquema relacional y espacial completo (PostgreSQL 17 + PostGIS) con columnas y llaves | **ERD Completo** |
-| **08** | [`08-flujo-de-datos.md`](./docs/diagramas/08-flujo-de-datos.md) | Flujos de datos externos e internos entre procesos y almacenes | **DFD (Niveles 0 y 1)** |
-
----
-
-## 1. Arquitectura General del Sistema (Modelo C4 — Contenedores)
+## 🏗️ Arquitectura Visual del Sistema (Modelo C4)
 
 ```mermaid
 flowchart TB
-    subgraph Usuarios["Usuarios por Canal (7 Roles)"]
-        W_USR["Admin, Soporte, RR. HH. Empresa, Comedor y Empleado (Web)"]
-        M_USR["Cliente Individual, Empleado y Repartidor (Android)"]
+    classDef actor fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#78350F
+    classDef client fill:#ECFDF5,stroke:#059669,stroke-width:2px,color:#064E3B
+    classDef backend fill:#EFF6FF,stroke:#2563EB,stroke-width:2px,color:#1E3A8A
+    classDef data fill:#EEF2FF,stroke:#4F46E5,stroke-width:2px,color:#1E1B4B
+    classDef external fill:#F5F3FF,stroke:#7C3AED,stroke-width:2px,color:#4C1D95
+
+    subgraph Usuarios["👥 Actores del Ecosistema (7 Roles)"]
+        W_USR["Admin · Soporte · RR. HH. Empresa · Comedor · Empleado (Navegador)"]:::actor
+        M_USR["Cliente Individual · Empleado · Repartidor (Teléfono Android)"]:::actor
     end
 
-    subgraph Clientes["Aplicaciones Cliente"]
-        FRONT["Front Web (Next.js 16 + React 19 + Tailwind v4 en Vercel)"]
-        MOVIL["App Móvil Android (Kotlin + Jetpack Compose + Retrofit)"]
+    subgraph Clientes["💻 Aplicaciones Cliente"]
+        FRONT["Front Web Multi-Portal (Next.js 16 + React 19 + Tailwind v4 en Vercel)"]:::client
+        MOVIL["App Móvil Android (Kotlin + Jetpack Compose + Retrofit)"]:::client
     end
 
-    subgraph DO["Backend EasyLunch (DigitalOcean + Docker Compose)"]
-        PROXY["Proxy HTTPS (Caddy + Nginx 1.27)"]
-        API["API REST v1 (Laravel 13 + PHP-FPM 8.3 + Sanctum)"]
-        SCHED["Scheduler (schedule:work - Cortes 18:00, vencimientos y precios)"]
-        WORK["Queue Worker (queue:work - Correos cifrados con 3 reintentos)"]
-        DB[("PostgreSQL 17 + PostGIS 3.5 (CHECK, triggers e índices espaciales)")]
-        VOL[("Volumen Storage (Fotos de menú, tickets y evidencias)")]
+    subgraph DO["☁️ Backend EasyLunch (DigitalOcean + Docker Compose)"]
+        PROXY["Proxy HTTPS (Caddy TLS + Nginx 1.27)"]:::backend
+        API["API REST v1 (Laravel 13 + PHP-FPM 8.3 + Sanctum RBAC)"]:::backend
+        SCHED["Scheduler (schedule:work - Cortes 18:00, vencimientos y precios)"]:::backend
+        WORK["Queue Worker (queue:work - Correos cifrados con 3 reintentos)"]:::backend
+        DB[("PostgreSQL 17 + PostGIS 3.5 (CHECK, triggers e índices espaciales)")]:::data
+        VOL[("Volumen Storage (Fotos de menú, tickets y evidencias)")]:::data
     end
 
-    STR["Stripe (PaymentIntents, SDK Móvil y Webhooks firmados)"]
-    MAP["Mapbox (Cobertura y Rutas)"]
-    SMTP["Servidor SMTP"]
+    subgraph Externos["🔌 Servicios Externos"]
+        STR["Stripe (PaymentIntents, SDK Móvil y Webhooks firmados)"]:::external
+        MAP["Mapbox (Polígonos de cobertura y rutas)"]:::external
+        SMTP["Servidor SMTP (Invitaciones y cuentas)"]:::external
+    end
 
     W_USR -->|"HTTPS"| FRONT
     M_USR -->|"App Nativa"| MOVIL
-    FRONT -->|"JSON + Bearer"| PROXY
-    MOVIL -->|"JSON / Multipart + Bearer"| PROXY
-    FRONT -.->|"Mapas"| MAP
-    MOVIL -.->|"Mapas"| MAP
-    MOVIL -.->|"Confirmación de pago"| STR
+    FRONT -->|"REST JSON + Bearer"| PROXY
+    MOVIL -->|"REST JSON / Multipart + Bearer"| PROXY
+    FRONT -.->|"Mapas interactivos"| MAP
+    MOVIL -.->|"Rutas y cobertura"| MAP
+    MOVIL -.->|"Confirmación tarjeta"| STR
 
     PROXY -->|"FastCGI"| API
-    API -->|"SQL + PostGIS"| DB
-    API -->|"Archivos seguros"| VOL
+    API -->|"SQL + Consultas PostGIS"| DB
+    API -->|"Archivos validados"| VOL
     SCHED -->|"Cortes automáticos"| DB
-    API -->|"Encola en jobs"| DB
-    WORK -->|"Procesa cola"| DB
-    WORK -->|"SMTP"| SMTP
+    API -->|"Encola en tabla jobs"| DB
+    WORK -->|"Consume cola"| DB
+    WORK -->|"Envía correos"| SMTP
     API -->|"Cobros y reembolsos"| STR
-    STR -->|"Webhook /api/v1/webhooks/stripe"| PROXY
+    STR -->|"POST /api/v1/webhooks/stripe"| PROXY
 ```
 
 ---
 
-## 2. Ingeniería de Dominio, Seguridad e Integridad
+## 🗺️ Atlas Completo de Diagramas (8 Vistas UML / C4 / ERD)
 
-| Pilar Técnico | Implementación Real en el Sistema |
-| :--- | :--- |
-| **Aislamiento Multi-Organización y RBAC** | 7 roles (`admin`, `support`, `company`, `employee`, `provider`, `customer`, `driver`) protegidos con `CheckRole` y `ContextoDelUsuario`, garantizando que cada empresa, comedor o empleado solo acceda a su propia organización. |
-| **Integridad Declarativa y Sin Borrado Físico** | PostgreSQL 17 aplica `CHECK` de estados, índices únicos parciales y **triggers que bloquean `DELETE`** en tablas críticas. Precios y subsidios se **congelan** al elegir o pedir para que cambios futuros de tarifa no alteren facturas históricas. |
-| **Logística Geoespacial con PostGIS** | Validación de direcciones dentro de polígonos de cobertura (`zonas.poligono`), agrupación automática de entregas por zona y armado de rutas según la capacidad de cada vehículo. |
-| **Pagos Idempotentes y Reembolso Automático** | Verificación de firma `Stripe-Signature`, registro en `stripe_eventos` contra webhooks duplicados y reembolso automático inmediato si entra el pago de un pedido cuyo plazo ya había vencido. |
-| **Seguridad Fail-Closed en Producción** | El contenedor aborta el arranque si `APP_DEBUG != false` o si `CORS_ALLOWED_ORIGINS` está vacío / contiene `*`. `OcultarSecretos` redacta llaves Stripe y tokens en todos los logs; cargas de archivos bloquean SVG y sirven con `CSP: sandbox` y `nosniff`. |
-| **Entornos de Base de Datos Aislados y Respaldos** | Separación estricta entre `easylunch` (desarrollo), `easylunch_demo` (modo lectura *«Probar como…»*) y `easylunch_pruebas` (PHPUnit + `ConcurrenciaTest` en paralelo), más `pg_dump` diario comprimido con rotación segura a 7 días. |
+> [!TIP]
+> Haz clic en cualquiera de los documentos de [`docs/diagramas/`](./docs/diagramas/) para explorar todos los diagramas renderizados directamente en GitHub sin herramientas externas.
+
+| # | Vista de Ingeniería | Archivo | Contenido Detallado |
+| :-: | :--- | :--- | :--- |
+| **01** | **Arquitectura C4 (Niveles 1–4)** | [`01-c4-arquitectura.md`](./docs/diagramas/01-c4-arquitectura.md) | Contexto, Contenedores, Componentes internos de Laravel y Despliegue en DigitalOcean + Vercel. |
+| **02** | **Casos de Uso (UML)** | [`02-casos-de-uso.md`](./docs/diagramas/02-casos-de-uso.md) | Permisos y diagramas por actor: Admin, Soporte, RR. HH., Empleado, Comedor, Cliente, Repartidor y Scheduler. |
+| **03** | **Diagramas de Clases (UML)** | [`03-clases.md`](./docs/diagramas/03-clases.md) | Modelos de dominio Eloquent y patrón *Controlador Delgado + Servicios* (`app/Services`). |
+| **04** | **Diagramas de Secuencia (UML)** | [`04-secuencia.md`](./docs/diagramas/04-secuencia.md) | 8 flujos paso a paso: Login, Elección, Stripe idempotente, Corte 18:00, Reparto, Facturas, Reembolsos e Invitaciones. |
+| **05** | **Diagramas de Actividades (UML)** | [`05-actividades.md`](./docs/diagramas/05-actividades.md) | Ciclo diario corporativo, pedido sabatino individual, revisión editorial de platillos y cierre mensual. |
+| **06** | **Máquinas de Estado (UML)** | [`06-estados.md`](./docs/diagramas/06-estados.md) | Transiciones exactas validadas con restricciones `CHECK` en PostgreSQL (pedidos, rutas, paradas, cortes, facturas). |
+| **07** | **Entidad-Relación (PostGIS)** | [`07-modelo-entidad-relacion.md`](./docs/diagramas/07-modelo-entidad-relacion.md) | Esquema completo de PostgreSQL 17 + PostGIS con columnas, tipos de datos y llaves `PK`/`FK`/`UK`. |
+| **08** | **Flujo de Datos (DFD 0 y 1)** | [`08-flujo-de-datos.md`](./docs/diagramas/08-flujo-de-datos.md) | Entradas, salidas, 8 procesos nucleares y 8 almacenes de datos del sistema. |
 
 ---
 
-## 3. Flujos Principales (Secuencia UML)
+## 👥 Portales y Roles del Ecosistema
 
-### 3.1 Corte Diario Automático (18:00), Producción y Generación de Rutas
+| Rol | Identificador | Canal | Responsabilidades Clave |
+| :--- | :---: | :---: | :--- |
+| **Administrador** | `admin` | Panel Web | Empresas, comedores, contratos, aprobación de menús, cortes, rutas, zonas PostGIS, facturación y liquidaciones. |
+| **Soporte** | `support` | Panel Web | Atención de tickets con adjuntos, resolución/reasignación de incidencias de reparto y reembolsos en Stripe. |
+| **Empresa (RR. HH.)** | `company` | Portal Empresa | Altas/bajas de empleados por invitación, monitoreo de consumo diario/mensual, KPIs y descarga de facturas. |
+| **Empleado** | `employee` | Web + Android | Selección o cambio de platillo antes del corte (`18:00`), confirmación de recibido y calificación de servicio. |
+| **Comedor** | `provider` | Portal Comedor | Propuesta de platillos con fotografía, cupo de porciones por día, órdenes de producción y estados de liquidación. |
+| **Cliente Individual** | `customer` | App Android | Compra de paquetes (1, 2 o 6 días), validación de cobertura PostGIS, pago con Stripe SDK y soporte. |
+| **Repartidor** | `driver` | App Android | Estado en línea, navegación de rutas en Mapbox, confirmación con foto de evidencia o reporte de incidencia. |
+
+---
+
+## 🛡️ Pilares de Seguridad, Concurrencia e Integridad de Datos
+
+* **🔒 Sin borrado físico e inmutabilidad histórica:** Triggers en PostgreSQL bloquean `DELETE` en tablas operativas y financieras. Al elegir platillo o crear un pedido, **el precio y el porcentaje de subsidio se congelan** para que futuros ajustes tarifarios nunca alteren facturas o liquidaciones pasadas.
+* **💳 Cobros idempotentes y autoprotegidos:** Cada webhook `Stripe-Signature` se registra en `stripe_eventos` para evitar cobros duplicados; si un pago se acredita después de que el pedido expiró, el sistema ejecuta el **reembolso completo automático**.
+* **🗺️ Geoespacial nativo con PostGIS 3.5:** Las direcciones se validan contra polígonos reales (`zonas.poligono`) y el `GeneradorDeRutas` reparte paradas respetando zona y capacidad máxima de entregas/platillos por vehículo.
+* **🧱 Producción Fail-Closed y Logs sin Secretos:** El contenedor aborta el arranque si `APP_DEBUG != false` o si `CORS_ALLOWED_ORIGINS` está vacío / contiene `*`. El logger `OcultarSecretos` redacta llaves de Stripe y tokens Bearer; los archivos subidos rechazan SVG y se sirven con `Content-Security-Policy: sandbox` y `nosniff`.
+* **🧪 Tres Bases Aisladas + Pruebas de Concurrencia:** Separación estricta entre `easylunch` (desarrollo), `easylunch_demo` (modo lectura *«Probar como…»*) y `easylunch_pruebas` (`PHPUnit` + `ConcurrenciaTest` lanzando procesos paralelos reales).
+
+---
+
+## ⚡ Flujos Críticos del Negocio
+
+### 1. Corte Diario Automático (`18:00`), Órdenes de Producción y Rutas PostGIS
 
 ```mermaid
 sequenceDiagram
@@ -111,24 +160,24 @@ sequenceDiagram
     participant CA as CorteAutomatico
     participant EX as EjecutorDelCorte
     participant GR as GeneradorDeRutas
-    participant DB as PostgreSQL + PostGIS
+    participant DB as PostgreSQL 17 + PostGIS
 
     SCH->>CA: easylunch:corte-automatico
     CA->>CA: Verifica hora de corte (18:00) y calendario de servicio
-    opt Corresponde ejecutar corte del día siguiente
+    opt Corresponde ejecutar corte para la siguiente entrega
         CA->>EX: ejecutar(fecha_entrega)
         EX->>DB: BEGIN TRANSACTION
         EX->>DB: 1. Aplica regla a empleados sin elección y cierra elecciones (cerrada_en)
         EX->>DB: 2. Consolida OrdenProduccion por comedor y platillo
-        EX->>DB: 3. Consolida EntregaEmpresa por organización
+        EX->>DB: 3. Agrupa EntregaEmpresa por compañía
         EX->>GR: 4. generar(corte, fecha_entrega)
-        GR->>DB: Agrupa paradas por zona PostGIS y capacidad vehicular
-        GR->>DB: Crea Rutas en borrador (o Incidencia falta_repartidores)
-        EX->>DB: Guarda Corte y COMMIT
+        GR->>DB: Agrupa paradas por polígono PostGIS y capacidad vehicular
+        GR->>DB: Crea Rutas en borrador (o registra Incidencia falta_repartidores)
+        EX->>DB: Guarda estado del Corte y COMMIT
     end
 ```
 
-### 3.2 Contratación de Paquete Individual y Webhook Idempotente de Stripe
+### 2. Pedido Individual desde Android y Confirmación Idempotente con Stripe
 
 ```mermaid
 sequenceDiagram
@@ -138,49 +187,86 @@ sequenceDiagram
     participant API as API Laravel v1
     participant PG as PagosDePedidos
     participant ST as Stripe
-    participant DB as PostgreSQL + PostGIS
+    participant DB as PostgreSQL 17 + PostGIS
 
-    K->>M: Elige paquete (1, 2 o 6 días), dirección y platillos
+    K->>M: Selecciona paquete (1, 2 o 6 días), dirección y platillos
     M->>API: POST /api/v1/cliente/pedidos
     API->>DB: Valida cobertura PostGIS, aparta porciones y congela precios
-    API-->>M: Pedido pendiente_pago (vence_pago_en)
+    API-->>M: Pedido pendiente_pago (con vence_pago_en)
 
-    K->>M: Solicita pagar con tarjeta
+    K->>M: Confirma pago con tarjeta
     M->>API: POST /api/v1/cliente/pedidos/{id}/pago
     API->>PG: iniciar(pedido)
     PG->>ST: Crea PaymentIntent (MXN)
-    ST-->>M: client_secret -> confirma con Stripe Android SDK
+    ST-->>M: client_secret -> confirma pago en Stripe Android SDK
 
-    ST->>API: POST /api/v1/webhooks/stripe (Stripe-Signature)
+    ST->>API: POST /api/v1/webhooks/stripe (firma Stripe-Signature)
     API->>PG: procesarEvento()
     PG->>DB: Verifica unicidad en stripe_eventos
     alt Pedido vigente
-        PG->>DB: Marca pedido recibido y registra Bitácora
+        PG->>DB: Cambia estado a recibido y audita en Bitácora
     else Pedido vencido o cancelado
-        PG->>ST: Ejecuta reembolso completo automático
+        PG->>ST: Dispara reembolso completo automático
     end
     API-->>ST: 200 OK
 ```
 
+### 3. Mapa Relacional de Dominio (Resumen ERD)
+
+> Consulta las más de 30 tablas con todas sus columnas, tipos espaciales y llaves en [`docs/diagramas/07-modelo-entidad-relacion.md`](./docs/diagramas/07-modelo-entidad-relacion.md).
+
+```mermaid
+erDiagram
+    ROLES ||--o{ USERS : asigna
+    USERS ||--o| EMPRESAS : contacto_rrhh
+    USERS ||--o| EMPLEADOS : cuenta
+    USERS ||--o| PROVIDERS : comedor
+    USERS ||--o| REPARTIDORES : conductor
+    ZONAS ||--o{ ADDRESSES : cubre_postgis
+    EMPRESAS ||--o{ CONTRATOS_EMPRESA : firma
+    EMPRESAS ||--o{ EMPLEADOS : integra
+    EMPRESAS ||--o{ FACTURAS_MENSUALES : factura
+    PROVIDERS ||--o{ CONTRATOS_COMEDOR : pacta
+    PROVIDERS ||--o{ MENUS : cocina
+    PROVIDERS ||--o{ LIQUIDACIONES_COMEDOR : liquida
+    MENUS ||--o{ DISPONIBILIDAD_DIA : cupo_diario
+    EMPLEADOS ||--o{ ELECCIONES_EMPLEADO : elige_congelado
+    MENUS ||--o{ ELECCIONES_EMPLEADO : platillo
+    CORTES ||--o{ ORDENES_PRODUCCION : consolida
+    CORTES ||--o{ ENTREGAS_EMPRESA : agrupa
+    CORTES ||--o{ RUTAS : planifica
+    REPARTIDORES ||--o{ RUTAS : conduce
+    RUTAS ||--o{ PARADAS : ordena
+    PAQUETES ||--o{ PEDIDOS : plan_1_2_6_dias
+    USERS ||--o{ PEDIDOS : cliente_compra
+    PEDIDOS ||--o{ PEDIDO_DIAS : entregas
+    PEDIDOS ||--o{ STRIPE_EVENTOS : pagos_idempotentes
+```
+
 ---
 
-## 4. Inicio Rápido con Docker
+## 🚀 Inicio Rápido con Docker
 
-Consulta la documentación detallada del backend en [`easyfood/README.md`](./easyfood/README.md) y la guía de servidor en [`easyfood/DESPLIEGUE.md`](./easyfood/DESPLIEGUE.md).
+La guía completa del backend, configuración de las 3 bases (`easylunch`, `easylunch_demo`, `easylunch_pruebas`) y respaldos `pg_dump` se encuentra en [`easyfood/README.md`](./easyfood/README.md), y el paso a paso de servidor productivo en [`easyfood/DESPLIEGUE.md`](./easyfood/DESPLIEGUE.md).
 
 ```bash
 cd easyfood
 cp .env.example .env
-# Define DB_PASSWORD en .env
+# Configura DB_PASSWORD en .env
 
+# 1. Levantar contenedores (PHP-FPM 8.3, Nginx 1.27, Scheduler, Queue Worker y PostGIS 17)
 docker compose up -d --build
 docker compose exec app composer install
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate
 
-# Verificar estado de salud de API + PostGIS
+# 2. Comprobar estado de salud de API + PostgreSQL/PostGIS
 curl http://localhost:8000/api/v1/salud
 
-# Ejecutar suite de pruebas (funcionales, seguridad y concurrencia)
+# 3. (Opcional) Levantar entorno Demo con datos de ejemplo en puerto 8001
+scripts/demo.sh preparar
+scripts/demo.sh servir
+
+# 4. Ejecutar suite de pruebas (funcionales, seguridad y concurrencia)
 docker compose exec app php artisan test
 ```
